@@ -1,0 +1,2 @@
+router:
+    default_uri: '%env(APP_URL)%'

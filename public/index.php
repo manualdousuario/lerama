@@ -1,20 +1,12 @@
 <?php
 
-use Illuminate\Foundation\Application;
-use Illuminate\Http\Request;
+use App\Kernel;
 
-define('LARAVEL_START', microtime(true));
+// O .env é opcional: no Docker tudo vem de variáveis de ambiente.
+$_SERVER['APP_RUNTIME_OPTIONS']['disable_dotenv'] = !is_file(dirname(__DIR__).'/.env');
 
-// Determine if the application is in maintenance mode...
-if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php')) {
-    require $maintenance;
-}
+require_once dirname(__DIR__).'/vendor/autoload_runtime.php';
 
-// Register the Composer autoloader...
-require __DIR__.'/../vendor/autoload.php';
-
-// Bootstrap Laravel and handle the request...
-/** @var Application $app */
-$app = require_once __DIR__.'/../bootstrap/app.php';
-
-$app->handleRequest(Request::capture());
+return static function (array $context) {
+    return new Kernel($context['APP_ENV'], (bool) $context['APP_DEBUG']);
+};

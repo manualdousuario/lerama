@@ -1,0 +1,10 @@
+{% extends 'layouts/fullscreen.html.twig' %}
+
+{% set active = 'shuffle' %}
+{% set title = 'nav.shuffle'|trans %}
+
+{% block importmap %}{{ importmap('app') }}{% endblock %}
+
+{% block content %}
+    <twig:ShuffleBoard :currentUrl="initial_url" :urlInput="initial_url" />
+{% endblock %}

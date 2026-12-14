@@ -1,0 +1,7 @@
+scheduler:
+    use_messenger_routing: true
+    schedules:
+        default:
+            # Guarda a última execução e, com o Lock, garante um worker por vez.
+            stateful: true
+            process_only_last_missed_run: true

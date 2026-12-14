@@ -1,0 +1,41 @@
+{% props item %}
+
+{% set thumb = item.image_url ? thumbnail(item.image_url, 360, 200) %}
+
+<div class="card-hover flex h-full flex-col">
+    {% if thumb %}
+        <div class="image-thumbnail item-thumb-zoom h-40 w-full shrink-0 overflow-hidden rounded-t-lg">
+            <img src="{{ thumb }}" class="h-full w-full object-cover" loading="lazy" decoding="async" alt="{{ item.title }}">
+        </div>
+    {% endif %}
+    <div class="flex-1 p-4">
+        <h5 class="card-title text-base">
+            <a href="{{ item.url|utm }}" target="_blank" class="text-brand no-underline hover:underline hover:decoration-1 hover:underline-offset-4 dark:text-night-brand">
+                {{ item.title }}
+            </a>
+        </h5>
+        {% if item.excerpt|default|length >= 30 %}
+            <p class="content item-content mt-2 mb-0">
+                {{ item.excerpt|slice(0, 150) }}...
+            </p>
+        {% endif %}
+    </div>
+    <div class="shrink-0 border-t border-line px-4 py-3 text-sm dark:border-night-line">
+        <div class="mb-1">
+            <a href="{{ item.site_url|utm }}" target="_blank" class="flex items-center">
+                <twig:Favicon :url="item.site_url" />
+                <span class="truncate">{{ item.feed_title }}</span>
+            </a>
+        </div>
+        <div class="flex items-center text-ink-soft dark:text-night-soft">
+            {% if item.published_at %}
+                <i class="ti ti-calendar me-1" aria-hidden="true"></i>
+                <span>{{ item.published_at|date('j/m/Y') }}</span>
+            {% endif %}
+            {% if item.author %}
+                <i class="ti ti-user ms-2 me-1" aria-hidden="true"></i>
+                <span class="max-w-[100px] truncate">{{ item.author }}</span>
+            {% endif %}
+        </div>
+    </div>
+</div>

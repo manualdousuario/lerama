@@ -1,0 +1,21 @@
+framework:
+    secret: '%env(default:lerama.legacy_app_key:APP_SECRET)%'
+    default_locale: '%env(default:lerama.default_locale:APP_LOCALE)%'
+    trusted_proxies: '%env(default:lerama.trusted_proxies:TRUSTED_PROXIES)%'
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-forwarded-port', 'x-forwarded-prefix']
+
+    session:
+        isolate_attributes: true
+        handler_id: session.handler.native_file
+        save_path: '%kernel.share_dir%/sessions'
+        gc_maxlifetime: 7200
+        # O PHP do Debian vem com gc_probability=0.
+        gc_probability: 1
+        gc_divisor: 100
+
+when@test:
+    framework:
+        test: true
+        session:
+            handler_id: null
+            save_path: null

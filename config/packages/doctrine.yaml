@@ -1,0 +1,47 @@
+doctrine:
+    dbal:
+        driver: pdo_mysql
+        host: '%env(default:lerama.db.host:LERAMA_DB_HOST)%'
+        port: '%env(int:default:lerama.db.port:LERAMA_DB_PORT)%'
+        dbname: '%env(default:lerama.db.name:LERAMA_DB_NAME)%'
+        user: '%env(default:lerama.db.user:LERAMA_DB_USER)%'
+        password: '%env(default:lerama.db.password:LERAMA_DB_PASS)%'
+        charset: utf8mb4
+        options:
+            # PDO::MYSQL_ATTR_INIT_COMMAND: mesmo sql_mode usado até a 4.x.
+            1002: "SET SESSION sql_mode='ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'"
+        default_table_options:
+            charset: utf8mb4
+            collation: utf8mb4_unicode_ci
+        server_version: '10.11.0-MariaDB'
+        profiling_collect_backtrace: '%kernel.debug%'
+    orm:
+        validate_xml_mapping: true
+        naming_strategy: doctrine.orm.naming_strategy.underscore
+        auto_mapping: true
+        mappings:
+            App:
+                dir: '%kernel.project_dir%/src/Entity'
+                prefix: 'App\Entity'
+        dql:
+            numeric_functions:
+                MATCH_AGAINST: App\Doctrine\MatchAgainst
+
+when@test:
+    doctrine:
+        dbal:
+            dbname_suffix: '_test%env(default::TEST_TOKEN)%'
+
+when@prod:
+    doctrine:
+        orm:
+            query_cache_driver:
+                pool: doctrine.system_cache_pool
+            result_cache_driver:
+                pool: doctrine.result_cache_pool
+
+    cache:
+        pools:
+            doctrine.result_cache_pool: null
+            doctrine.system_cache_pool:
+                adapter: cache.system

@@ -1,0 +1,4 @@
+translation:
+    default_path: '%kernel.project_dir%/translations'
+    fallbacks:
+        - '%env(default:lerama.default_locale:APP_FALLBACK_LOCALE)%'

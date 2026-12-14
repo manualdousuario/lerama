@@ -1,0 +1,13 @@
+{% extends 'email/base.html.twig' %}
+
+{% block body %}
+    <h1>{{ 'mail.offline.heading'|trans }}</h1>
+    <h2>{{ 'mail.details'|trans }}</h2>
+    <ul>
+        <li><strong>{{ 'mail.field.title'|trans }}:</strong> {{ feed.title }}</li>
+        <li><strong>{{ 'mail.field.feed_url'|trans }}:</strong> {{ feed.feedUrl }}</li>
+        <li><strong>{{ 'mail.field.type'|trans }}:</strong> {{ feed.feedType.value }}</li>
+        <li><strong>{{ 'mail.field.last_checked'|trans }}:</strong> {{ feed.lastChecked ? feed.lastChecked|date('d/m/Y H:i:s') }}</li>
+    </ul>
+    <p>{{ 'mail.offline.body'|trans({':date': feed.pausedAt ? feed.pausedAt|date('d/m/Y H:i:s')}) }}</p>
+{% endblock %}

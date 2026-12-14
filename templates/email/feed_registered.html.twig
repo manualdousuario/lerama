@@ -1,0 +1,15 @@
+{% extends 'email/base.html.twig' %}
+
+{% block body %}
+    <h1>{{ 'mail.registered.heading'|trans }}</h1>
+    <h2>{{ 'mail.details'|trans }}</h2>
+    <ul>
+        <li><strong>{{ 'mail.field.title'|trans }}:</strong> {{ feed.title }}</li>
+        <li><strong>{{ 'mail.field.feed_url'|trans }}:</strong> <a href="{{ feed.feedUrl }}">{{ feed.feedUrl }}</a></li>
+        <li><strong>{{ 'mail.field.site_url'|trans }}:</strong> <a href="{{ feed.siteUrl }}">{{ feed.siteUrl }}</a></li>
+        <li><strong>{{ 'mail.field.type'|trans }}:</strong> {{ feed.feedType.value }}</li>
+        <li><strong>{{ 'mail.field.language'|trans }}:</strong> {{ feed.language }}</li>
+        <li><strong>{{ 'mail.field.status'|trans }}:</strong> {{ feed.status.value }}</li>
+        <li><strong>{{ 'mail.field.registered_at'|trans }}:</strong> {{ now|date('d/m/Y H:i:s') }}</li>
+    </ul>
+{% endblock %}

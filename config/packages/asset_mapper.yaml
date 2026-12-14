@@ -1,0 +1,11 @@
+asset_mapper:
+    paths:
+        - assets/
+    excluded_patterns:
+        # Compilados pelo Tailwind (npm run build), fora do AssetMapper.
+        - '*/assets/styles/*'
+        - '*/assets/build/*'
+    # public/assets/ já guarda arquivos versionados e o CSS do Tailwind.
+    public_prefix: /build/
+    metadata_dir: '%kernel.project_dir%/var/assets'
+    minimum_release_age: 604800

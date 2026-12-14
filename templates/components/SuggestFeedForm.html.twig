@@ -1,0 +1,107 @@
+<div {{ attributes.defaults({class: 'card'}) }}>
+    <div class="border-b border-line p-4 dark:border-night-line">
+        <h1 class="mt-1 mb-1 text-lg">
+            <i class="ti ti-speakerphone me-1" aria-hidden="true"></i>
+            {{ 'suggest.heading'|trans }}
+        </h1>
+    </div>
+
+    <div class="p-4">
+        {% if sent %}
+            <div class="mb-4 flex items-center rounded-md border border-moss/30 bg-moss/10 p-3 text-moss dark:border-night-moss/30 dark:bg-night-moss/10 dark:text-night-moss" role="status" aria-live="polite">
+                <i class="ti ti-circle-check-filled me-2" aria-hidden="true"></i>
+                <div>{{ 'success.suggestion_sent'|trans }}</div>
+            </div>
+        {% endif %}
+
+        {% if errors.general is defined %}
+            <div class="mb-4 flex items-center rounded-md border border-clay/30 bg-clay/10 p-3 text-clay dark:border-night-clay/30 dark:bg-night-clay/10 dark:text-night-clay" role="alert" aria-live="assertive">
+                <i class="ti ti-alert-circle-filled me-2" aria-hidden="true"></i>
+                <div>{{ errors.general }}</div>
+            </div>
+        {% endif %}
+
+        <p class="mb-4 text-ink-soft dark:text-night-soft">
+            {{ 'suggest.description'|trans }}
+        </p>
+
+        <form data-action="live#action:prevent" data-live-action-param="submit">
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div class="md:col-span-2">
+                    <label for="title" class="label">{{ 'suggest.form.title'|trans }}</label>
+                    <input type="text" data-model="norender|title" value="{{ title }}" id="title" required
+                        class="input{{ errors.title is defined ? ' input-error' }}"
+                        {{ errors.title is defined ? 'aria-invalid=true' }}
+                        placeholder="{{ 'suggest.form.title_placeholder'|trans }}">
+                    {% if errors.title is defined %} <div class="form-error">{{ errors.title }}</div> {% endif %}
+                </div>
+
+                <div>
+                    <label for="site_url" class="label">{{ 'suggest.form.site_url'|trans }}</label>
+                    <input type="url" data-model="norender|siteUrl" value="{{ siteUrl }}" id="site_url" required
+                        class="input{{ errors.siteUrl is defined ? ' input-error' }}"
+                        {{ errors.siteUrl is defined ? 'aria-invalid=true' }}
+                        placeholder="https://exemplo.com">
+                    <div class="form-help">{{ 'suggest.form.site_url_help'|trans }}</div>
+                    {% if errors.siteUrl is defined %} <div class="form-error">{{ errors.siteUrl }}</div> {% endif %}
+                </div>
+
+                <div>
+                    <label for="feed_url" class="label">{{ 'suggest.form.feed_url'|trans }}</label>
+                    <input type="url" data-model="norender|feedUrl" value="{{ feedUrl }}" id="feed_url" required
+                        class="input{{ errors.feedUrl is defined ? ' input-error' }}"
+                        {{ errors.feedUrl is defined ? 'aria-invalid=true' }}
+                        placeholder="https://exemplo.com/feed.xml">
+                    <div class="form-help">{{ 'suggest.form.feed_url_help'|trans }}</div>
+                    {% if errors.feedUrl is defined %} <div class="form-error">{{ errors.feedUrl }}</div> {% endif %}
+                </div>
+
+                <div>
+                    <label for="language" class="label">{{ 'common.language'|trans }}</label>
+                    <select data-model="norender|language" id="language" class="select" required>
+                        {% for code in this.languages %}
+                            <option value="{{ code }}"{{ code == language ? ' selected' }}>{{ ('lang.' ~ code)|trans }}</option>
+                        {% endfor %}
+                    </select>
+                    {% if errors.language is defined %} <div class="form-error">{{ errors.language }}</div> {% endif %}
+                </div>
+
+                {% if this.categories %}
+                    <div>
+                        <label for="category" class="label">{{ 'suggest.form.category'|trans }}</label>
+                        <select data-model="norender|category" id="category" class="select" required>
+                            {% for cat in this.categories %}
+                                <option value="{{ cat.id }}"{{ cat.id == category ? ' selected' }}>{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                        {% if errors.category is defined %} <div class="form-error">{{ errors.category }}</div> {% endif %}
+                    </div>
+                {% endif %}
+
+                {% if this.tags %}
+                    <div>
+                        <label for="selectedTags" class="label">{{ 'suggest.form.tags'|trans }}</label>
+                        <select data-model="norender|tag" id="selectedTags" class="select" required>
+                            <option value="">{{ 'suggest.form.select_tag'|trans }}</option>
+                            {% for option in this.tags %}
+                                <option value="{{ option.id }}"{{ option.id == tag ? ' selected' }}>{{ option.name }}</option>
+                            {% endfor %}
+                        </select>
+                        {% if errors.tag is defined %} <div class="form-error">{{ errors.tag }}</div> {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="mt-4 flex justify-end gap-2">
+                <button type="submit" class="btn-primary" data-loading="action(submit)|addAttribute(disabled)">
+                    <span data-loading="action(submit)|hide" class="inline-flex items-center gap-1.5">
+                        <i class="ti ti-send" aria-hidden="true"></i> {{ 'suggest.form.submit'|trans }}
+                    </span>
+                    <span data-loading="action(submit)|show" class="inline-flex items-center gap-1.5">
+                        <i class="ti ti-loader-2 animate-spin" aria-hidden="true"></i> {{ 'suggest.form.validating'|trans }}
+                    </span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,10 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% set active = 'suggest-feed' %}
+{% set title = 'suggest.heading'|trans %}
+
+{% block importmap %}{{ importmap('app') }}{% endblock %}
+
+{% block content %}
+    <twig:SuggestFeedForm />
+{% endblock %}

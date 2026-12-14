@@ -1,0 +1,9 @@
+when@prod:
+    sentry:
+        dsn: '%env(default:lerama.legacy_sentry_dsn:SENTRY_DSN)%'
+        options:
+            environment: '%env(default:lerama.sentry_environment:SENTRY_ENVIRONMENT)%'
+            traces_sample_rate: '%env(float:default:lerama.sentry_traces:SENTRY_TRACES_SAMPLE_RATE)%'
+            ignore_exceptions:
+                - Symfony\Component\HttpKernel\Exception\HttpExceptionInterface
+                - Symfony\Component\Security\Core\Exception\AccessDeniedException

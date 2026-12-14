@@ -1,0 +1,3 @@
+messenger:
+    # Só a agenda usa o Messenger. As tarefas rodam no próprio worker.
+    transports: []

@@ -1,0 +1,55 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% set active = 'feeds' %}
+
+{% set title = feed.title %}
+
+{% block content %}
+    <div class="card">
+        <div class="border-b border-line p-4 dark:border-night-line">
+            <div class="items-center gap-4 md:flex">
+                <div class="md:w-2/3">
+                    <h1 class="m-0 py-1 text-lg">
+                        <i class="ti ti-rss me-1" aria-hidden="true"></i>
+                        <twig:Favicon :url="feed.siteUrl" />{{ feed.title }}
+                    </h1>
+                    <p class="mb-0 text-sm text-ink-soft dark:text-night-soft">
+                        {{ 'feeds.items'|trans }}: {{ feed.itemCount }}
+                        <span class="mx-1">|</span>
+                        <a href="{{ feed.siteUrl }}" target="_blank" class="no-underline">
+                            {{ feed.siteUrl }}
+                            <i class="ti ti-external-link ms-1" aria-hidden="true"></i>
+                        </a>
+                    </p>
+                </div>
+                <div class="mt-2 md:mt-0 md:w-1/3 md:text-end">
+                    <a href="/feeds" class="btn-sm btn-outline">
+                        <i class="ti ti-arrow-left" aria-hidden="true"></i>
+                        {{ 'nav.feeds'|trans }}
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        {% if not items %}
+            <div class="p-6 text-center">
+                <p class="mb-0 text-ink-soft dark:text-night-soft">
+                    <i class="ti ti-alert-circle me-1" aria-hidden="true"></i>
+                    {{ 'home.no_items'|trans }}
+                </p>
+            </div>
+        {% else %}
+            <ul id="list-view" class="list-none p-0" role="list">
+                {% for item in items %}
+                    <twig:ItemRow :item="item" />
+                {% endfor %}
+            </ul>
+
+            {% if pagination.total > 1 %}
+                <div class="border-t border-line p-3 dark:border-night-line">
+                    <twig:Pagination :baseUrl="pagination.base_url" :current="pagination.current" :total="pagination.total" :queryString="query_string ?? ''" />
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+{% endblock %}

@@ -1,0 +1,68 @@
+parameters:
+    # Padrões das variáveis de ambiente. As linhas com outro env() dentro são
+    # nomes aceitos por compatibilidade com as versões 4.x.
+    lerama.legacy_app_key: '%env(default::APP_KEY)%'
+    lerama.legacy_sentry_dsn: '%env(default::SENTRY_LARAVEL_DSN)%'
+    lerama.sentry_environment: production
+    lerama.sentry_traces: 0
+    lerama.default_locale: en
+    lerama.trusted_proxies: '172.16.0.0/12,10.0.0.0/8,192.168.0.0/16,127.0.0.1'
+
+    lerama.db.default_host: 127.0.0.1
+    lerama.db.default_port: 3306
+    lerama.db.default_name: lerama
+    lerama.db.default_user: root
+    lerama.db.host: '%env(default:lerama.db.default_host:DB_HOST)%'
+    lerama.db.port: '%env(default:lerama.db.default_port:DB_PORT)%'
+    lerama.db.name: '%env(default:lerama.db.default_name:DB_DATABASE)%'
+    lerama.db.user: '%env(default:lerama.db.default_user:DB_USERNAME)%'
+    lerama.db.password: '%env(default::DB_PASSWORD)%'
+
+    env(APP_NAME): Lerama
+    env(APP_URL): 'http://localhost:8000'
+    env(LOCK_DSN): flock
+    env(MAILER_DSN): ''
+    env(ADMIN_USERNAME): admin
+    env(ADMIN_PASSWORD): ''
+    env(ADMIN_EMAIL): ''
+    env(PROXY_URL): ''
+    env(FEED_MAX_PER_RUN): '15'
+    env(FEED_ITEM_ERROR_THRESHOLD): '5'
+    env(SUBSCRIBER_SHOW_POST): 'false'
+    env(RANDOM_POST_DAYS): '30'
+    env(ITEMS_PER_PAGE): '21'
+    env(IMAGE_EXTRACT_BATCH_SIZE): '50'
+    env(CONTENT_CHECK_BATCH_SIZE): '500'
+    env(CACHE_WARM_FEEDS_LIMIT): '10'
+    env(FAVICON_CACHE_TTL): '604800'
+    env(SMTP_HOST): ''
+    env(SMTP_FROM_EMAIL): 'lerama@lerama.local'
+    env(SMTP_FROM_NAME): Lerama
+    env(REDIS_URL): ''
+    env(REDIS_HOST): ''
+    env(REDIS_PORT): '6379'
+    env(REDIS_PASSWORD): ''
+    env(REDIS_FAVICON_DB): '2'
+
+    lerama.languages: [pt_BR, en, es]
+    # Volume montado pelas instalações Docker existentes.
+    lerama.storage_dir: '%kernel.project_dir%/storage/app/public'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        bind:
+            $projectDir: '%kernel.project_dir%'
+            $languages: '%lerama.languages%'
+            $storageDir: '%lerama.storage_dir%'
+            $appName: '%env(APP_NAME)%'
+            $appUrl: '%env(APP_URL)%'
+            $adminEmail: '%env(ADMIN_EMAIL)%'
+            $smtpHost: '%env(SMTP_HOST)%'
+            $itemsPerPage: '%env(int:ITEMS_PER_PAGE)%'
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Support/'
