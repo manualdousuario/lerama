@@ -1,62 +1,67 @@
 <?php
 
-namespace Tests\Unit;
+namespace App\Tests\Unit;
 
-use App\Services\FaviconService;
+use App\Cache\FaviconPoolFactory;
+use App\Service\FaviconService;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
-use Illuminate\Support\Facades\Cache;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
-beforeEach(function () {
-    config(['lerama.favicon.cache_store' => 'array']);
-    Cache::store('array')->flush();
-    FaviconService::flushMemo();
-});
-
-function faviconService(MockHandler $mock): FaviconService
+final class FaviconServiceTest extends TestCase
 {
-    return new FaviconService(new Client(['handler' => HandlerStack::create($mock), 'http_errors' => false]));
+    public function testDomain(): void
+    {
+        $service = $this->service(new MockHandler());
+
+        self::assertSame('exemplo.com', $service->domain('https://www.Exemplo.com/blog'));
+        self::assertSame('blog.exemplo.com.br', $service->domain('https://blog.exemplo.com.br'));
+        self::assertNull($service->domain('not a url'));
+        self::assertNull($service->domain(''));
+    }
+
+    public function testExistingFaviconIsCachedAcrossRequests(): void
+    {
+        $mock = new MockHandler([new Response(200)]);
+        $service = $this->service($mock);
+
+        self::assertSame('https://icons.duckduckgo.com/ip3/exemplo.com.ico', $service->url('https://www.exemplo.com/x'));
+
+        // Vem do cache: o mock não tem mais respostas.
+        $service->reset();
+        self::assertSame('https://icons.duckduckgo.com/ip3/exemplo.com.ico', $service->url('https://exemplo.com'));
+        self::assertCount(0, $mock);
+    }
+
+    public function testMissIsCached(): void
+    {
+        $mock = new MockHandler([new Response(404)]);
+        $service = $this->service($mock);
+
+        self::assertNull($service->url('https://semicone.com'));
+        $service->reset();
+        self::assertNull($service->url('https://semicone.com'));
+        self::assertCount(0, $mock);
+    }
+
+    public function testUnreachable(): void
+    {
+        self::assertNull($this->service(new MockHandler([
+            new ConnectException('timeout', new Request('HEAD', 'https://icons.duckduckgo.com')),
+        ]))->url('https://exemplo.com'));
+    }
+
+    private function service(MockHandler $mock): FaviconService
+    {
+        return new FaviconService(
+            new FaviconPoolFactory(new ArrayAdapter(), new NullLogger(), '', '', 6379, '', 2),
+            client: new Client(['handler' => HandlerStack::create($mock), 'http_errors' => false]),
+        );
+    }
 }
-
-it('extracts the domain from a site url', function () {
-    $service = new FaviconService;
-
-    expect($service->domain('https://www.Exemplo.com/blog'))->toBe('exemplo.com')
-        ->and($service->domain('https://blog.exemplo.com.br'))->toBe('blog.exemplo.com.br')
-        ->and($service->domain('not a url'))->toBeNull()
-        ->and($service->domain(''))->toBeNull();
-});
-
-it('returns the duckduckgo url when the favicon exists and caches it', function () {
-    $mock = new MockHandler([new Response(200)]);
-    $service = faviconService($mock);
-
-    expect($service->url('https://www.exemplo.com/x'))->toBe('https://icons.duckduckgo.com/ip3/exemplo.com.ico')
-        ->and(Cache::store('array')->get('favicon:exemplo.com'))->toBe(1);
-
-    FaviconService::flushMemo();
-
-    // Served from the cache: the mock has no responses left.
-    expect($service->url('https://exemplo.com'))->toBe('https://icons.duckduckgo.com/ip3/exemplo.com.ico')
-        ->and($mock->count())->toBe(0);
-});
-
-it('returns null on 404 and caches the miss', function () {
-    $service = faviconService(new MockHandler([new Response(404)]));
-
-    expect($service->url('https://semicone.com'))->toBeNull()
-        ->and(Cache::store('array')->get('favicon:semicone.com'))->toBe(0);
-});
-
-it('returns null when duckduckgo is unreachable', function () {
-    $service = faviconService(new MockHandler([
-        new ConnectException('timeout', new Request('HEAD', 'https://icons.duckduckgo.com')),
-    ]));
-
-    expect($service->url('https://exemplo.com'))->toBeNull()
-        ->and(Cache::store('array')->get('favicon:exemplo.com'))->toBe(0);
-});

@@ -1213,7 +1213,7 @@ class FeedProcessor
                 $contentCheck = $this->checkRealContent($item['content'], $item['url']);
 
                 if ($contentCheck['status'] === 'invisible') {
-                    // Through the entity so FeedItemListener adjusts the counters.
+                    // Through the entity so ContentWriteListener adjusts the counters.
                     $entity = $this->em->find(FeedItem::class, $lastId);
                     if ($entity !== null) {
                         $entity->setIsVisible(false);

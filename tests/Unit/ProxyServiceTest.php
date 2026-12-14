@@ -1,47 +1,43 @@
 <?php
 
-namespace Tests\Unit;
+namespace App\Tests\Unit;
 
-use App\Services\ProxyService;
+use App\Service\ProxyService;
+use PHPUnit\Framework\TestCase;
 
-it('makes only a direct attempt without a proxy url', function () {
-    config(['lerama.proxy.urls' => '']);
+final class ProxyServiceTest extends TestCase
+{
+    public function testOnlyDirectWithoutProxy(): void
+    {
+        $attempts = (new ProxyService(''))->buildAttemptConfigs(['timeout' => 5]);
 
-    $attempts = (new ProxyService)->buildAttemptConfigs(['timeout' => 5]);
+        self::assertCount(1, $attempts);
+        self::assertFalse($attempts[0]['usingProxy']);
+        self::assertSame('direct', $attempts[0]['label']);
+    }
 
-    expect($attempts)->toHaveCount(1)
-        ->and($attempts[0]['usingProxy'])->toBeFalse()
-        ->and($attempts[0]['label'])->toBe('direct');
-});
+    public function testProxiesComeBeforeTheDirectAttempt(): void
+    {
+        $attempts = (new ProxyService('http://proxy1:8080,http://user:pass@proxy2:3128'))->buildAttemptConfigs(['timeout' => 5]);
 
-it('puts the proxies before the direct attempt', function () {
-    config(['lerama.proxy.urls' => 'http://proxy1:8080,http://user:pass@proxy2:3128']);
+        self::assertCount(ProxyService::PROXY_ATTEMPTS + 1, $attempts);
+        self::assertTrue($attempts[0]['usingProxy']);
+        self::assertStringContainsString('proxy', $attempts[0]['config']['proxy']);
+        self::assertFalse($attempts[2]['usingProxy']);
+    }
 
-    $attempts = (new ProxyService)->buildAttemptConfigs(['timeout' => 5]);
+    public function testParsesCredentials(): void
+    {
+        $proxy = (new ProxyService())->parseProxyUrl('https://user:p%40ss@proxy.example.com:8443');
 
-    expect($attempts)->toHaveCount(ProxyService::PROXY_ATTEMPTS + 1)
-        ->and($attempts[0]['usingProxy'])->toBeTrue()
-        ->and($attempts[0]['config']['proxy'])->toContain('proxy')
-        ->and($attempts[2]['usingProxy'])->toBeFalse();
-});
+        self::assertSame(['https', 'proxy.example.com', 8443, 'user', 'p@ss'], [$proxy['scheme'], $proxy['host'], $proxy['port'], $proxy['username'], $proxy['password']]);
+    }
 
-it('parses a proxy url with credentials', function () {
-    $service = new ProxyService;
-    $proxy = $service->parseProxyUrl('https://user:p%40ss@proxy.example.com:8443');
+    public function testBuildsUrl(): void
+    {
+        $service = new ProxyService();
 
-    expect($proxy['scheme'])->toBe('https')
-        ->and($proxy['host'])->toBe('proxy.example.com')
-        ->and($proxy['port'])->toBe(8443)
-        ->and($proxy['username'])->toBe('user')
-        ->and($proxy['password'])->toBe('p@ss');
-});
-
-it('builds a proxy url', function () {
-    $service = new ProxyService;
-
-    expect($service->buildProxyUrl(['scheme' => 'http', 'host' => 'proxy', 'port' => 8080, 'username' => null, 'password' => null]))
-        ->toBe('http://proxy:8080');
-
-    expect($service->buildProxyUrl(['scheme' => 'https', 'host' => 'proxy', 'port' => 3128, 'username' => 'u', 'password' => 'p@']))
-        ->toBe('https://u:p%40@proxy:3128');
-});
+        self::assertSame('http://proxy:8080', $service->buildProxyUrl(['scheme' => 'http', 'host' => 'proxy', 'port' => 8080, 'username' => null, 'password' => null]));
+        self::assertSame('https://u:p%40@proxy:3128', $service->buildProxyUrl(['scheme' => 'https', 'host' => 'proxy', 'port' => 3128, 'username' => 'u', 'password' => 'p@']));
+    }
+}

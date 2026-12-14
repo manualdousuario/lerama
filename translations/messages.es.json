@@ -180,5 +180,8 @@
     "validation.title_min_length": "El título debe tener al menos 3 caracteres",
     "validation.title_not_empty": "El título no puede estar vacío",
     "validation.title_required": "El título es obligatorio",
-    "validation.too_many_attempts": "Demasiados intentos. Espere un minuto e inténtelo de nuevo."
+    "validation.too_many_attempts": "Demasiados intentos. Espere un minuto e inténtelo de nuevo.",
+    "admin.login.email": "Correo electrónico",
+    "admin.items.thumbnail_refreshed": "Imagen destacada actualizada",
+    "admin.items.thumbnail_failed": "No se pudo descargar la imagen destacada"
 }

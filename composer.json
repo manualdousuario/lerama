@@ -76,8 +76,7 @@
         "symfony/css-selector": "8.2.*",
         "symfony/debug-bundle": "8.2.*",
         "symfony/stopwatch": "8.2.*",
-        "symfony/web-profiler-bundle": "8.2.*",
-        "zenstruck/foundry": "^2.17"
+        "symfony/web-profiler-bundle": "8.2.*"
     },
     "config": {
         "allow-plugins": {

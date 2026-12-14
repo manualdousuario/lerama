@@ -180,5 +180,8 @@
     "validation.title_min_length": "Title must have at least 3 characters",
     "validation.title_not_empty": "Title cannot be empty",
     "validation.title_required": "Title is required",
-    "validation.too_many_attempts": "Too many attempts. Please wait a minute and try again."
+    "validation.too_many_attempts": "Too many attempts. Please wait a minute and try again.",
+    "admin.login.email": "Email",
+    "admin.items.thumbnail_refreshed": "Featured image updated",
+    "admin.items.thumbnail_failed": "Could not download the featured image"
 }

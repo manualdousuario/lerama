@@ -5,12 +5,14 @@ namespace App\Entity;
 use App\Enum\FeedStatus;
 use App\Enum\FeedType;
 use App\Repository\FeedRepository;
+use App\Support\UrlValidator;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 /**
  * O estado de coleta (retry_count, etag, next_fetch_at...) é escrito por
@@ -35,15 +37,21 @@ class Feed implements \Stringable
     private string $title = '';
 
     #[ORM\Column(length: 512)]
-    #[Assert\NotBlank]
-    #[Assert\Url(requireTld: false)]
-    #[Assert\Length(max: 512)]
+    #[Assert\Sequentially([
+        new Assert\NotBlank(),
+        new Assert\Length(max: 512),
+        new Assert\Url(requireTld: false),
+        new Assert\Callback([self::class, 'validatePublicUrl'], payload: 'validation.feed_url_valid'),
+    ])]
     private string $feedUrl = '';
 
     #[ORM\Column(length: 512)]
-    #[Assert\NotBlank]
-    #[Assert\Url(requireTld: false)]
-    #[Assert\Length(max: 512)]
+    #[Assert\Sequentially([
+        new Assert\NotBlank(),
+        new Assert\Length(max: 512),
+        new Assert\Url(requireTld: false),
+        new Assert\Callback([self::class, 'validatePublicUrl'], payload: 'validation.site_url_valid'),
+    ])]
     private string $siteUrl = '';
 
     #[ORM\Column(length: 255, unique: true, nullable: true)]
@@ -104,6 +112,18 @@ class Feed implements \Stringable
     {
         $this->categories = new ArrayCollection();
         $this->tags = new ArrayCollection();
+    }
+
+    /**
+     * Anti-SSRF: o servidor acessa estes endereços, então nada de rede interna.
+     */
+    public static function validatePublicUrl(mixed $url, ExecutionContextInterface $context, string $message): void
+    {
+        if (!UrlValidator::validate((string) $url)['valid']) {
+            $context->buildViolation($message)
+                ->setTranslationDomain('messages')
+                ->addViolation();
+        }
     }
 
     public function getId(): ?int

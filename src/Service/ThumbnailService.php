@@ -72,6 +72,21 @@ class ThumbnailService
         }
     }
 
+    /**
+     * Refaz a miniatura, mesmo que já exista ou tenha falhado há pouco.
+     */
+    public function refresh(string $imageUrl, int $width, int $height): bool
+    {
+        $this->filesystem->remove([
+            $this->path($imageUrl, $width, $height, 'jpg'),
+            $this->path($imageUrl, $width, $height, 'fail'),
+        ]);
+        $this->getThumbnail($imageUrl, $width, $height);
+        clearstatcache();
+
+        return $this->hasThumbnail($imageUrl, $width, $height);
+    }
+
     public function hasThumbnail(string $imageUrl, int $width, int $height): bool
     {
         return is_file($this->path($imageUrl, $width, $height, 'jpg'));

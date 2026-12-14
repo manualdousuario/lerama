@@ -1,8 +1,7 @@
-# yaml-language-server: $schema=../schema.json
-# Enable stateless CSRF protection
+# Tokens na sessão. A variante sem estado compara o cabeçalho Origin com o
+# endereço da requisição e falha atrás de um proxy que não envia
+# X-Forwarded-Proto, comum entre as instalações existentes.
 framework:
-    csrf_protection:
-        stateless_token_ids:
-            - authenticate
-            - logout
-            - switch_user
+    form:
+        csrf_protection: true
+    csrf_protection: true

@@ -21,7 +21,6 @@ final readonly class AdminNotifier
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
         private string $adminEmail,
-        private string $smtpHost,
         #[Autowire('%env(SMTP_FROM_EMAIL)%')]
         private string $fromEmail,
         #[Autowire('%env(SMTP_FROM_NAME)%')]
@@ -43,8 +42,8 @@ final readonly class AdminNotifier
     {
         $subject = '[Lerama] '.$this->translator->trans($subject).': '.$feed->getTitle();
 
-        if ('' === $this->adminEmail || '' === $this->smtpHost) {
-            $this->logger->info('E-mail not sent, SMTP_HOST or ADMIN_EMAIL missing: {subject}', ['subject' => $subject]);
+        if ('' === $this->adminEmail) {
+            $this->logger->info('E-mail not sent, ADMIN_EMAIL is empty: {subject}', ['subject' => $subject]);
 
             return;
         }

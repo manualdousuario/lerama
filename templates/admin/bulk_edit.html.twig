@@ -1,0 +1,38 @@
+{% extends ea().templatePath('layout') %}
+
+{% set text = {
+    status: {title: 'admin.feeds.bulk_status', submit: 'admin.feeds.bulk_status'},
+    categories: {title: 'admin.feeds.bulk_categories_modal_title', help: 'admin.feeds.bulk_categories_description', note: 'admin.feeds.bulk_categories_note', submit: 'admin.feeds.apply_categories'},
+    tags: {title: 'admin.feeds.bulk_tags_modal_title', help: 'admin.feeds.bulk_tags_description', note: 'admin.feeds.bulk_tags_note', submit: 'admin.feeds.apply_tags'},
+}[what] %}
+
+{% block page_title %}{{ text.title|trans }}{% endblock %}
+{% block content_title %}{{ text.title|trans }}{% endblock %}
+
+{% block main %}
+    <form method="post" action="{{ path('admin_feeds_bulk_' ~ what) }}">
+        <input type="hidden" name="batchActionName" value="{{ batch.name }}">
+        <input type="hidden" name="entityFqcn" value="{{ batch.entityFqcn }}">
+        <input type="hidden" name="batchActionCsrfToken" value="{{ batch.csrfToken }}">
+        {% for id in batch.entityIds %}
+            <input type="hidden" name="batchActionEntityIds[]" value="{{ id }}">
+        {% endfor %}
+
+        {% if text.help is defined %}<p>{{ text.help|trans }}</p>{% endif %}
+        {% if text.note is defined %}<p class="text-muted">{{ text.note|trans }}</p>{% endif %}
+
+        <div class="row mb-4">
+            {% for option in options %}
+                <div class="col-md-4">
+                    <label class="form-check">
+                        <input class="form-check-input" type="{{ multiple ? 'checkbox' : 'radio' }}" name="values[]" value="{{ option.id }}" {{ multiple ? '' : 'required' }}>
+                        <span class="form-check-label">{{ multiple ? option.name : option.name|trans }}</span>
+                    </label>
+                </div>
+            {% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-primary">{{ text.submit|trans }}</button>
+        <a href="{{ path('admin_feeds_index') }}" class="btn btn-secondary">{{ 'action.cancel'|trans({}, 'EasyAdminBundle') }}</a>
+    </form>
+{% endblock %}

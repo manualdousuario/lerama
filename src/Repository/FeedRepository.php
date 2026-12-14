@@ -32,6 +32,25 @@ class FeedRepository extends ServiceEntityRepository
     }
 
     /**
+     * Escrita em massa, sem eventos: quem chama limpa o cache.
+     *
+     * @param list<int> $ids
+     */
+    public function updateStatus(array $ids, FeedStatus $status): void
+    {
+        $this->createQueryBuilder('f')
+            ->update()
+            ->set('f.status', ':status')
+            ->set('f.updatedAt', ':now')
+            ->where('f.id IN (:ids)')
+            ->setParameter('status', $status)
+            ->setParameter('now', new \DateTimeImmutable())
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->execute();
+    }
+
+    /**
      * @return list<string>
      */
     public function shuffleableSiteUrls(): array

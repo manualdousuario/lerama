@@ -59,7 +59,6 @@ services:
             $appName: '%env(APP_NAME)%'
             $appUrl: '%env(APP_URL)%'
             $adminEmail: '%env(ADMIN_EMAIL)%'
-            $smtpHost: '%env(SMTP_HOST)%'
             $itemsPerPage: '%env(int:ITEMS_PER_PAGE)%'
 
     App\:

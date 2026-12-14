@@ -8,3 +8,7 @@ cache:
         # App\Cache\FaviconPoolFactory usa o Redis no lugar deste.
         cache.favicons:
             adapter: cache.app
+
+when@test:
+    cache:
+        app: cache.adapter.array

@@ -1,0 +1,9 @@
+{% set feed = entity.instance %}
+<form method="post" action="{{ path('admin_feeds_status', {entityId: feed.id}) }}">
+    <input type="hidden" name="token" value="{{ csrf_token('admin-action') }}">
+    <select name="status" class="form-select form-select-sm" aria-label="{{ 'common.status'|trans }}" onchange="this.form.submit()">
+        {% for status in enum('App\\Enum\\FeedStatus').cases %}
+            <option value="{{ status.value }}" {{ status == feed.status ? 'selected' }}>{{ status|trans }}</option>
+        {% endfor %}
+    </select>
+</form>

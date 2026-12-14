@@ -1,0 +1,10 @@
+{% set feed = entity.instance %}
+{% if feed.slug %}
+    <a href="{{ path('feeds.show', {slug: feed.slug}) }}" target="_blank" rel="noopener" style="white-space: normal">{{ feed.title }}</a>
+{% else %}
+    {{ feed.title }}
+{% endif %}
+<small class="d-block text-muted text-truncate" style="max-width: 28rem">{{ feed.feedUrl }}</small>
+{% if feed.lastError %}
+    <small class="d-block text-danger text-truncate" style="max-width: 28rem" title="{{ feed.lastError }}">{{ feed.lastError }}</small>
+{% endif %}
