@@ -28,7 +28,7 @@ class FaviconService implements ResetInterface
     {
         $host = parse_url($siteUrl, PHP_URL_HOST);
 
-        if (! is_string($host) || $host === '') {
+        if (!is_string($host) || '' === $host) {
             return null;
         }
 
@@ -39,7 +39,7 @@ class FaviconService implements ResetInterface
     {
         $domain = $this->domain($siteUrl);
 
-        if ($domain === null) {
+        if (null === $domain) {
             return null;
         }
 
@@ -59,7 +59,7 @@ class FaviconService implements ResetInterface
         }
 
         $status = $this->check($domain);
-        $has = $status === 200;
+        $has = 200 === $status;
 
         // Só 200 e 404 são respostas definitivas; o resto é tentado de novo logo.
         $item->set($has);

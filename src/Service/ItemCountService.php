@@ -59,8 +59,8 @@ final readonly class ItemCountService
      * Aggregate adjustment after a feed processor bulk insert, which bypasses
      * Doctrine events.
      *
-     * @param  int  $inserted  rows actually inserted, after dedupe
-     * @param  int  $visible  how many of those are visible
+     * @param int $inserted rows actually inserted, after dedupe
+     * @param int $visible  how many of those are visible
      */
     public function bulkItemsInserted(int $feedId, int $inserted, int $visible): void
     {
@@ -82,8 +82,8 @@ final readonly class ItemCountService
      * Recount taxonomy counters affected by feed<->category/tag association
      * changes, mirroring the legacy pivot triggers.
      *
-     * @param  array<int>  $categoryIds
-     * @param  array<int>  $tagIds
+     * @param array<int> $categoryIds
+     * @param array<int> $tagIds
      */
     public function recountTaxonomy(array $categoryIds = [], array $tagIds = []): void
     {

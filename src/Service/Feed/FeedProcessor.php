@@ -53,7 +53,7 @@ class FeedProcessor
     // cache flush (runs with no new items leave the cache intact).
     private int $runInserted = 0;
 
-    /** @var null|callable(string): void */
+    /** @var callable(string): void|null */
     private $out;
 
     public function __construct(
@@ -79,7 +79,7 @@ class FeedProcessor
     }
 
     /**
-     * @param null|callable(string): void $out
+     * @param callable(string): void|null $out
      */
     public function setOutput(?callable $out): void
     {
@@ -115,7 +115,7 @@ class FeedProcessor
 
     private function say(string $message): void
     {
-        if ($this->out !== null) {
+        if (null !== $this->out) {
             ($this->out)($message);
         }
     }
@@ -136,7 +136,7 @@ class FeedProcessor
             );
         }
 
-        if (! $feeds) {
+        if (!$feeds) {
             $this->say('No feeds due right now (all online feeds scheduled for later)');
 
             return;
@@ -185,7 +185,7 @@ class FeedProcessor
                 'status' => FeedStatus::Online->value,
             ];
 
-            if (! $proxyOnly) {
+            if (!$proxyOnly) {
                 $updateData['retry_proxy'] = 0;
             }
 
@@ -206,7 +206,7 @@ class FeedProcessor
                     $errorData['status'] = FeedStatus::Paused->value;
                 }
                 $this->say("Feed {$feed['title']} marked as paused after {$retryCount} attempts");
-            } elseif ($retryCount > 3 && ! $proxyOnly) {
+            } elseif ($retryCount > 3 && !$proxyOnly) {
                 $errorData['retry_proxy'] = 1;
                 if ($isAutoManaged) {
                     $errorData['status'] = FeedStatus::Online->value;
@@ -228,7 +228,7 @@ class FeedProcessor
 
         $pausedFeeds = $this->connection->fetchAllAssociative("SELECT * FROM feeds WHERE status = 'paused'");
 
-        if (! $pausedFeeds) {
+        if (!$pausedFeeds) {
             $this->say('No paused feeds found');
 
             return;
@@ -259,12 +259,12 @@ class FeedProcessor
                         'paused_at' => null,
                     ];
 
-                    if (! $proxyOnly) {
+                    if (!$proxyOnly) {
                         $updateData['retry_proxy'] = 0;
                     }
 
                     $this->updateFeed($feed, $updateData);
-                    $statusChanges++;
+                    ++$statusChanges;
 
                     $this->say("✓ Feed {$feed['title']} is working again");
                 } catch (\Throwable $e) {
@@ -273,7 +273,7 @@ class FeedProcessor
                             'last_checked' => $this->now(),
                             'status' => FeedStatus::Offline->value,
                         ]);
-                        $statusChanges++;
+                        ++$statusChanges;
 
                         $this->notifyOffline((int) $feed['id']);
                         $this->say("✗ Feed {$feed['title']} marked offline after 72 hours paused");
@@ -297,12 +297,11 @@ class FeedProcessor
     {
         $feed = $this->em->find(Feed::class, $feedId);
 
-        if ($feed !== null) {
+        if (null !== $feed) {
             $this->em->refresh($feed);
             $this->notifier->feedOffline($feed);
         }
     }
-
 
     private function isNotModified(array $feed): bool
     {
@@ -321,7 +320,7 @@ class FeedProcessor
             $response = $this->httpClient->head($feed['feed_url'], ['headers' => $headers]);
             $status = $response->getStatusCode();
 
-            if ($status === 304) {
+            if (304 === $status) {
                 return true;
             }
 
@@ -385,10 +384,10 @@ class FeedProcessor
             $lastGuid ??= $guid;
 
             $this->bufferItem($this->rssEntryToItem($entry, $feed));
-            $count++;
+            ++$count;
             $updated = true;
 
-            $processedItems++;
+            ++$processedItems;
             if ($processedItems >= self::MAX_ITEMS_PER_RUN) {
                 break;
             }
@@ -422,7 +421,7 @@ class FeedProcessor
         $url = $entry->getLink();
         $dateObj = $entry->getDateCreated() ?? $entry->getDateModified();
 
-        $isVisible = $this->subscriberTextShow ? true : ($this->checkRealContent($content, $url)['status'] === 'visible');
+        $isVisible = $this->subscriberTextShow ? true : ('visible' === $this->checkRealContent($content, $url)['status']);
 
         return [
             'feed_id' => $feed['id'],
@@ -459,21 +458,21 @@ class FeedProcessor
                     $lastGuid ??= $guid;
 
                     $this->bufferItem($this->rssEntryToItem($entry, $feed));
-                    $count++;
+                    ++$count;
                     $updated = true;
 
-                    $processedItems++;
+                    ++$processedItems;
                     if ($processedItems >= self::MAX_ITEMS_PER_RUN) {
                         break 2;
                     }
                 }
 
                 $nextPageUrl = $this->extractNextLink($nextContent, $nextPageUrl);
-                if (! $nextPageUrl) {
+                if (!$nextPageUrl) {
                     break;
                 }
 
-                $currentPage++;
+                ++$currentPage;
                 unset($nextReader, $nextContent);
             } catch (\Throwable $e) {
                 $this->say("Error processing next page: {$e->getMessage()}");
@@ -494,7 +493,7 @@ class FeedProcessor
                 $statusCode = $response->getStatusCode();
                 $body = (string) $response->getBody();
 
-                if ($statusCode === 200 && ! $this->isCdnBlocked($statusCode, $body, $response)) {
+                if (200 === $statusCode && !$this->isCdnBlocked($statusCode, $body, $response)) {
                     return $body;
                 }
 
@@ -518,7 +517,7 @@ class FeedProcessor
             return true;
         }
 
-        if ($response !== null && stripos($response->getHeaderLine('cf-mitigated'), 'challenge') !== false) {
+        if (null !== $response && false !== stripos($response->getHeaderLine('cf-mitigated'), 'challenge')) {
             return true;
         }
 
@@ -531,7 +530,7 @@ class FeedProcessor
         ];
 
         foreach ($markers as $marker) {
-            if (stripos($sample, $marker) !== false) {
+            if (false !== stripos($sample, $marker)) {
                 return true;
             }
         }
@@ -542,11 +541,11 @@ class FeedProcessor
     private function extractNextLink(string $feedXml, string $feedUrl): ?string
     {
         libxml_use_internal_errors(true);
-        $dom = new \DOMDocument;
+        $dom = new \DOMDocument();
         $dom->loadXML($feedXml);
         libxml_clear_errors();
 
-        if ($dom->documentElement !== null) {
+        if (null !== $dom->documentElement) {
             $xpath = new \DOMXPath($dom);
             $links = $xpath->query('//*[local-name()="link"][@rel="next"]');
             if ($links && $links->length > 0) {
@@ -606,7 +605,7 @@ class FeedProcessor
         $headers = str_getcsv(array_shift($lines));
         [$titleIndex, $authorIndex, $contentIndex, $urlIndex, $guidIndex, $dateIndex] = $this->csvColumnIndexes($headers);
 
-        if ($titleIndex === false || $urlIndex === false || $guidIndex === false) {
+        if (false === $titleIndex || false === $urlIndex || false === $guidIndex) {
             throw new \RuntimeException('CSV feed missing required columns (title, url, guid)');
         }
 
@@ -615,7 +614,7 @@ class FeedProcessor
         $lastGuid = null;
 
         foreach ($lines as $line) {
-            if (trim($line) === '') {
+            if ('' === trim($line)) {
                 continue;
             }
 
@@ -632,21 +631,21 @@ class FeedProcessor
 
             $lastGuid ??= $guid;
 
-            $itemContent = $contentIndex !== false && isset($data[$contentIndex]) ? $data[$contentIndex] : null;
-            $isVisible = $this->subscriberTextShow ? true : ($this->checkRealContent($itemContent, $data[$urlIndex])['status'] === 'visible');
+            $itemContent = false !== $contentIndex && isset($data[$contentIndex]) ? $data[$contentIndex] : null;
+            $isVisible = $this->subscriberTextShow ? true : ('visible' === $this->checkRealContent($itemContent, $data[$urlIndex])['status']);
 
             $this->bufferItem([
                 'feed_id' => $feed['id'],
                 'title' => $this->resolveTitle($data[$titleIndex] ?? null, $feed),
-                'author' => Text::plain($authorIndex !== false && isset($data[$authorIndex]) ? $data[$authorIndex] : null),
+                'author' => Text::plain(false !== $authorIndex && isset($data[$authorIndex]) ? $data[$authorIndex] : null),
                 'content' => $itemContent,
                 'url' => $data[$urlIndex],
                 'image_url' => null,
                 'guid' => $guid,
-                'published_at' => $dateIndex !== false && isset($data[$dateIndex]) ? $data[$dateIndex] : date('Y-m-d H:i:s'),
+                'published_at' => false !== $dateIndex && isset($data[$dateIndex]) ? $data[$dateIndex] : date('Y-m-d H:i:s'),
                 'is_visible' => $isVisible ? 1 : 0,
             ]);
-            $count++;
+            ++$count;
             $updated = true;
             unset($data);
         }
@@ -681,7 +680,7 @@ class FeedProcessor
 
     private function processPaginatedCsvFeed(array $feed, int &$count, bool &$updated, ?string &$lastGuid): void
     {
-        if (! str_contains($feed['feed_url'], 'page=') && ! str_contains($feed['feed_url'], 'offset=')) {
+        if (!str_contains($feed['feed_url'], 'page=') && !str_contains($feed['feed_url'], 'offset=')) {
             return;
         }
 
@@ -716,14 +715,14 @@ class FeedProcessor
                 $headers = str_getcsv(array_shift($lines));
                 [$titleIndex, $authorIndex, $contentIndex, $urlIndex, $guidIndex, $dateIndex] = $this->csvColumnIndexes($headers);
 
-                if ($titleIndex === false || $urlIndex === false || $guidIndex === false) {
+                if (false === $titleIndex || false === $urlIndex || false === $guidIndex) {
                     break;
                 }
 
                 $pageItemCount = 0;
 
                 foreach ($lines as $line) {
-                    if (trim($line) === '') {
+                    if ('' === trim($line)) {
                         continue;
                     }
 
@@ -740,36 +739,36 @@ class FeedProcessor
 
                     $lastGuid ??= $guid;
 
-                    $itemContent = $contentIndex !== false && isset($data[$contentIndex]) ? $data[$contentIndex] : null;
-                    $isVisible = $this->subscriberTextShow ? true : ($this->checkRealContent($itemContent, $data[$urlIndex])['status'] === 'visible');
+                    $itemContent = false !== $contentIndex && isset($data[$contentIndex]) ? $data[$contentIndex] : null;
+                    $isVisible = $this->subscriberTextShow ? true : ('visible' === $this->checkRealContent($itemContent, $data[$urlIndex])['status']);
 
                     $this->bufferItem([
                         'feed_id' => $feed['id'],
                         'title' => $this->resolveTitle($data[$titleIndex] ?? null, $feed),
-                        'author' => Text::plain($authorIndex !== false && isset($data[$authorIndex]) ? $data[$authorIndex] : null),
+                        'author' => Text::plain(false !== $authorIndex && isset($data[$authorIndex]) ? $data[$authorIndex] : null),
                         'content' => $itemContent,
                         'url' => $data[$urlIndex],
                         'image_url' => null,
                         'guid' => $guid,
-                        'published_at' => $dateIndex !== false && isset($data[$dateIndex]) ? $data[$dateIndex] : date('Y-m-d H:i:s'),
+                        'published_at' => false !== $dateIndex && isset($data[$dateIndex]) ? $data[$dateIndex] : date('Y-m-d H:i:s'),
                         'is_visible' => $isVisible ? 1 : 0,
                     ]);
-                    $count++;
-                    $pageItemCount++;
+                    ++$count;
+                    ++$pageItemCount;
                     $updated = true;
 
-                    $processedItems++;
+                    ++$processedItems;
                     if ($processedItems >= self::MAX_ITEMS_PER_RUN) {
                         break 2;
                     }
                 }
 
-                if ($pageItemCount === 0) {
+                if (0 === $pageItemCount) {
                     break;
                 }
 
-                $nextValue = $pageParam === 'page' ? $nextValue + 1 : $nextValue + (int) ($queryParams['limit'] ?? 10);
-                $currentPage++;
+                $nextValue = 'page' === $pageParam ? $nextValue + 1 : $nextValue + (int) ($queryParams['limit'] ?? 10);
+                ++$currentPage;
             } catch (\Throwable $e) {
                 $this->say("Error processing next CSV page: {$e->getMessage()}");
                 break;
@@ -783,7 +782,7 @@ class FeedProcessor
         $data = json_decode($content, true);
         unset($content);
 
-        if (json_last_error() !== JSON_ERROR_NONE) {
+        if (JSON_ERROR_NONE !== json_last_error()) {
             throw new \RuntimeException('Invalid JSON feed: '.json_last_error_msg());
         }
 
@@ -797,7 +796,7 @@ class FeedProcessor
 
         foreach ($items as $item) {
             $guid = $item['id'] ?? $item['guid'] ?? $item['url'] ?? null;
-            if (! $guid) {
+            if (!$guid) {
                 continue;
             }
 
@@ -808,10 +807,10 @@ class FeedProcessor
             $lastGuid ??= $guid;
 
             $this->bufferItem($this->jsonEntryToItem($item, $feed));
-            $count++;
+            ++$count;
             $updated = true;
 
-            $processedItems++;
+            ++$processedItems;
             if ($processedItems >= self::MAX_ITEMS_PER_RUN) {
                 break;
             }
@@ -839,7 +838,7 @@ class FeedProcessor
     {
         $items = $data['items'] ?? $data['entries'] ?? $data['feed'] ?? $data;
 
-        if (! is_array($items)) {
+        if (!is_array($items)) {
             throw new \RuntimeException('Could not find items in JSON feed');
         }
 
@@ -851,7 +850,7 @@ class FeedProcessor
         $content = $item['content'] ?? $item['content_html'] ?? $item['summary'] ?? '';
         $url = $item['url'] ?? $item['link'] ?? '';
 
-        $isVisible = $this->subscriberTextShow ? true : ($this->checkRealContent($content, $url)['status'] === 'visible');
+        $isVisible = $this->subscriberTextShow ? true : ('visible' === $this->checkRealContent($content, $url)['status']);
 
         return [
             'feed_id' => $feed['id'],
@@ -878,7 +877,7 @@ class FeedProcessor
                 $data = json_decode($content, true);
                 unset($content);
 
-                if (json_last_error() !== JSON_ERROR_NONE) {
+                if (JSON_ERROR_NONE !== json_last_error()) {
                     break;
                 }
 
@@ -889,7 +888,7 @@ class FeedProcessor
 
                 foreach ($items as $item) {
                     $guid = $item['id'] ?? $item['guid'] ?? $item['url'] ?? null;
-                    if (! $guid) {
+                    if (!$guid) {
                         continue;
                     }
 
@@ -900,21 +899,21 @@ class FeedProcessor
                     $lastGuid ??= $guid;
 
                     $this->bufferItem($this->jsonEntryToItem($item, $feed));
-                    $count++;
-                    $pageItemCount++;
+                    ++$count;
+                    ++$pageItemCount;
                     $updated = true;
 
-                    $processedItems++;
+                    ++$processedItems;
                     if ($processedItems >= self::MAX_ITEMS_PER_RUN) {
                         break 2;
                     }
                 }
 
-                if ($pageItemCount === 0 || ! $nextPageUrl) {
+                if (0 === $pageItemCount || !$nextPageUrl) {
                     break;
                 }
 
-                $currentPage++;
+                ++$currentPage;
             } catch (\Throwable $e) {
                 $this->say("Error processing next JSON page: {$e->getMessage()}");
                 break;
@@ -928,7 +927,7 @@ class FeedProcessor
         $xml = simplexml_load_string($content);
         unset($content);
 
-        if ($xml === false) {
+        if (false === $xml) {
             throw new \RuntimeException('Invalid XML feed');
         }
 
@@ -941,7 +940,7 @@ class FeedProcessor
 
         foreach ($items as $item) {
             $guid = (string) ($item->guid ?? $item->id ?? $item->link ?? '');
-            if ($guid === '') {
+            if ('' === $guid) {
                 continue;
             }
 
@@ -952,10 +951,10 @@ class FeedProcessor
             $lastGuid ??= $guid;
 
             $this->bufferItem($this->xmlEntryToItem($item, $feed));
-            $count++;
+            ++$count;
             $updated = true;
 
-            $processedItems++;
+            ++$processedItems;
             if ($processedItems >= self::MAX_ITEMS_PER_RUN) {
                 break;
             }
@@ -982,7 +981,7 @@ class FeedProcessor
         $content = (string) ($item->description ?? $item->content ?? $item->summary ?? '');
         $url = (string) ($item->link ?? $item->url ?? '');
 
-        $isVisible = $this->subscriberTextShow ? true : ($this->checkRealContent($content, $url)['status'] === 'visible');
+        $isVisible = $this->subscriberTextShow ? true : ('visible' === $this->checkRealContent($content, $url)['status']);
 
         return [
             'feed_id' => $feed['id'],
@@ -1001,7 +1000,7 @@ class FeedProcessor
     {
         $nextPageUrl = $this->xmlNextLink($xml);
 
-        if (! $nextPageUrl && str_contains($feed['feed_url'], 'page=')) {
+        if (!$nextPageUrl && str_contains($feed['feed_url'], 'page=')) {
             $urlParts = parse_url($feed['feed_url']);
             parse_str($urlParts['query'] ?? '', $queryParams);
 
@@ -1022,7 +1021,7 @@ class FeedProcessor
                 $nextXml = simplexml_load_string($content);
                 unset($content);
 
-                if ($nextXml === false) {
+                if (false === $nextXml) {
                     break;
                 }
 
@@ -1031,7 +1030,7 @@ class FeedProcessor
 
                 foreach ($items as $item) {
                     $guid = (string) ($item->guid ?? $item->id ?? $item->link ?? '');
-                    if ($guid === '') {
+                    if ('' === $guid) {
                         continue;
                     }
 
@@ -1042,26 +1041,26 @@ class FeedProcessor
                     $lastGuid ??= $guid;
 
                     $this->bufferItem($this->xmlEntryToItem($item, $feed));
-                    $count++;
-                    $pageItemCount++;
+                    ++$count;
+                    ++$pageItemCount;
                     $updated = true;
 
-                    $processedItems++;
+                    ++$processedItems;
                     if ($processedItems >= self::MAX_ITEMS_PER_RUN) {
                         break 2;
                     }
                 }
 
-                if ($pageItemCount === 0) {
+                if (0 === $pageItemCount) {
                     break;
                 }
 
                 $nextPageUrl = $this->xmlNextLink($nextXml);
-                if (! $nextPageUrl) {
+                if (!$nextPageUrl) {
                     break;
                 }
 
-                $currentPage++;
+                ++$currentPage;
             } catch (\Throwable $e) {
                 $this->say("Error processing next XML page: {$e->getMessage()}");
                 break;
@@ -1123,7 +1122,7 @@ class FeedProcessor
             [$feedId, $guid],
         );
 
-        return $id !== false ? (int) $id : null;
+        return false !== $id ? (int) $id : null;
     }
 
     private function resolveTitle(?string $title, array $feed): string
@@ -1202,28 +1201,28 @@ class FeedProcessor
             );
 
             $batchCount = count($items);
-            if ($batchCount === 0) {
+            if (0 === $batchCount) {
                 break;
             }
 
             foreach ($items as $item) {
-                $processed++;
+                ++$processed;
                 $lastId = (int) $item['id'];
 
                 $contentCheck = $this->checkRealContent($item['content'], $item['url']);
 
-                if ($contentCheck['status'] === 'invisible') {
+                if ('invisible' === $contentCheck['status']) {
                     // Through the entity so ContentWriteListener adjusts the counters.
                     $entity = $this->em->find(FeedItem::class, $lastId);
-                    if ($entity !== null) {
+                    if (null !== $entity) {
                         $entity->setIsVisible(false);
                         $this->em->flush();
                         $this->em->clear();
                     }
-                    $markedInvisible++;
+                    ++$markedInvisible;
                 }
 
-                if ($processed % 100 === 0) {
+                if (0 === $processed % 100) {
                     $this->say("Progress: {$processed} items checked...");
                 }
             }

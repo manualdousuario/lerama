@@ -4,7 +4,6 @@ namespace App\Service;
 
 use App\Cache\DeferredTasks;
 use App\Support\HttpClient;
-use GdImage;
 use GuzzleHttp\Client;
 use Symfony\Component\Filesystem\Filesystem;
 
@@ -48,7 +47,7 @@ class ThumbnailService
         try {
             $tempFile = $this->downloadImage($imageUrl);
 
-            if (! $tempFile) {
+            if (!$tempFile) {
                 return $this->markFailed($imageUrl, $width, $height);
             }
 
@@ -56,7 +55,7 @@ class ThumbnailService
 
             $this->markFailed($imageUrl, $width, $height);
 
-            if (! $this->createThumbnail($tempFile, $targetPath, $width, $height)) {
+            if (!$this->createThumbnail($tempFile, $targetPath, $width, $height)) {
                 return $this->markFailed($imageUrl, $width, $height);
             }
 
@@ -66,7 +65,7 @@ class ThumbnailService
         } catch (\Throwable) {
             return $this->markFailed($imageUrl, $width, $height);
         } finally {
-            if ($tempFile !== null && file_exists($tempFile)) {
+            if (null !== $tempFile && file_exists($tempFile)) {
                 @unlink($tempFile);
             }
         }
@@ -96,7 +95,7 @@ class ThumbnailService
     {
         $mtime = @filemtime($this->path($imageUrl, $width, $height, 'fail'));
 
-        return $mtime !== false && time() - $mtime < self::FAILURE_TTL_SECONDS;
+        return false !== $mtime && time() - $mtime < self::FAILURE_TTL_SECONDS;
     }
 
     private function markFailed(string $imageUrl, int $width, int $height): string
@@ -122,7 +121,7 @@ class ThumbnailService
 
     public function getThumbnailDeferred(string $imageUrl, int $width = 120, int $height = 60): string
     {
-        if ($imageUrl === '') {
+        if ('' === $imageUrl) {
             return '';
         }
 
@@ -156,7 +155,7 @@ class ThumbnailService
                 $client = new Client($attempt['config']);
                 $response = $client->get($url, ['sink' => $tempFile]);
 
-                if ($response->getStatusCode() === 200) {
+                if (200 === $response->getStatusCode()) {
                     return $tempFile;
                 }
             } catch (\Throwable) {
@@ -174,19 +173,19 @@ class ThumbnailService
     private function createThumbnail(string $sourcePath, string $destPath, int $maxWidth, int $maxHeight): bool
     {
         $imageInfo = @getimagesize($sourcePath);
-        if ($imageInfo === false) {
+        if (false === $imageInfo) {
             return false;
         }
 
         [$sourceWidth, $sourceHeight] = $imageInfo;
         $mimeType = $imageInfo['mime'];
 
-        if (! self::fitsInMemory($sourceWidth, $sourceHeight, bytesPerPixel: self::decodeBytesPerPixel($imageInfo))) {
+        if (!self::fitsInMemory($sourceWidth, $sourceHeight, bytesPerPixel: self::decodeBytesPerPixel($imageInfo))) {
             return false;
         }
 
         $sourceImage = $this->createImageFromFile($sourcePath, $mimeType);
-        if (! $sourceImage) {
+        if (!$sourceImage) {
             return false;
         }
 
@@ -206,11 +205,11 @@ class ThumbnailService
         }
 
         $targetImage = imagecreatetruecolor($maxWidth, $maxHeight);
-        if (! $targetImage) {
+        if (!$targetImage) {
             return false;
         }
 
-        if ($mimeType === 'image/png' || $mimeType === 'image/avif') {
+        if ('image/png' === $mimeType || 'image/avif' === $mimeType) {
             imagealphablending($targetImage, false);
             imagesavealpha($targetImage, true);
             $transparent = imagecolorallocatealpha($targetImage, 255, 255, 255, 127);
@@ -261,7 +260,7 @@ class ThumbnailService
     private static function memoryLimitBytes(): int
     {
         $raw = trim((string) ini_get('memory_limit'));
-        if ($raw === '' || $raw === '-1') {
+        if ('' === $raw || '-1' === $raw) {
             return -1;
         }
 
@@ -275,7 +274,7 @@ class ThumbnailService
         };
     }
 
-    private function createImageFromFile(string $filePath, string $mimeType): GdImage|false
+    private function createImageFromFile(string $filePath, string $mimeType): \GdImage|false
     {
         return match ($mimeType) {
             'image/jpeg' => imagecreatefromjpeg($filePath),

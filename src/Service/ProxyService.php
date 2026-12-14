@@ -38,10 +38,10 @@ class ProxyService
     {
         $attempts = [];
 
-        if (! empty($this->proxies)) {
-            for ($i = 0; $i < self::PROXY_ATTEMPTS; $i++) {
+        if (!empty($this->proxies)) {
+            for ($i = 0; $i < self::PROXY_ATTEMPTS; ++$i) {
                 $proxy = $this->getRandomProxy();
-                if ($proxy === null) {
+                if (null === $proxy) {
                     break;
                 }
 
@@ -69,7 +69,7 @@ class ProxyService
     {
         $scheme = $proxy['scheme'] ?? 'http';
 
-        if (! empty($proxy['username']) && ! empty($proxy['password'])) {
+        if (!empty($proxy['username']) && !empty($proxy['password'])) {
             $user = rawurlencode($proxy['username']);
             $pass = rawurlencode($proxy['password']);
 
@@ -81,7 +81,7 @@ class ProxyService
 
     private function load(string $proxyUrls): void
     {
-        if (trim($proxyUrls) === '') {
+        if ('' === trim($proxyUrls)) {
             return;
         }
 
@@ -89,12 +89,12 @@ class ProxyService
 
         foreach (explode(',', $proxyUrls) as $url) {
             $url = trim($url);
-            if ($url === '') {
+            if ('' === $url) {
                 continue;
             }
 
             $proxy = $this->parseProxyUrl($url);
-            if ($proxy !== null) {
+            if (null !== $proxy) {
                 $this->proxies[] = $proxy;
             }
         }
@@ -103,7 +103,7 @@ class ProxyService
     public function parseProxyUrl(string $url): ?array
     {
         $parts = parse_url($url);
-        if ($parts === false || empty($parts['host']) || empty($parts['port'])) {
+        if (false === $parts || empty($parts['host']) || empty($parts['port'])) {
             return null;
         }
 

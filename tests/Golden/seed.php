@@ -30,12 +30,12 @@ foreach ([['Tecnologia', 'tecnologia'], ['Ciência <b>', 'ciencia_x'], ['Órfã'
 $statuses = ['online', 'online', 'online', 'offline', 'paused', 'pending', 'rejected'];
 $types = ['rss2', 'atom', 'json', 'csv', 'xml', 'rdf', 'rss1'];
 
-for ($f = 1; $f <= 60; $f++) {
+for ($f = 1; $f <= 60; ++$f) {
     $insert('feeds', [
         'id' => $f,
         'title' => sprintf('Feed %02d %s', $f, ['Ação', '"aspas" & cia', '<i>tag</i>'][$f % 3]),
         'feed_url' => "https://site$f.test/feed.xml",
-        'site_url' => "https://site$f.test/".($f % 4 === 0 ? '?a=1&b=2' : ''),
+        'site_url' => "https://site$f.test/".(0 === $f % 4 ? '?a=1&b=2' : ''),
         'slug' => "site$f-test",
         'feed_type' => $types[$f % 7],
         'status' => $statuses[$f % 7],
@@ -50,11 +50,11 @@ for ($f = 1; $f <= 60; $f++) {
     if ($f % 2) {
         $insert('feed_categories', ['feed_id' => $f, 'category_id' => 1, 'created_at' => $stamp]);
     }
-    if ($f % 3 === 0) {
+    if (0 === $f % 3) {
         $insert('feed_categories', ['feed_id' => $f, 'category_id' => 2, 'created_at' => $stamp]);
         $insert('feed_tags', ['feed_id' => $f, 'tag_id' => 1, 'created_at' => $stamp]);
     }
-    if ($f % 5 === 0) {
+    if (0 === $f % 5) {
         $insert('feed_tags', ['feed_id' => $f, 'tag_id' => 2, 'created_at' => $stamp]);
     }
 }
@@ -68,9 +68,9 @@ $bodies = [
 ];
 $start = new DateTimeImmutable('2026-12-12 12:00:00');
 
-for ($i = 1; $i <= 130; $i++) {
+for ($i = 1; $i <= 130; ++$i) {
     $body = $bodies[$i % 5];
-    $excerpt = $body === null ? null : mb_substr(html_entity_decode(strip_tags($body), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 0, 320);
+    $excerpt = null === $body ? null : mb_substr(html_entity_decode(strip_tags($body), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 0, 320);
     $insert('feed_items', [
         'id' => $i,
         'feed_id' => 1 + $i % 40,
@@ -79,11 +79,11 @@ for ($i = 1; $i <= 130; $i++) {
         'content' => $body,
         'excerpt' => $excerpt,
         'url' => "https://site.test/post/$i".($i % 3 ? '' : '?x=1&y=2'),
-        'image_url' => $i % 4 === 0 ? "http://127.0.0.1:1/img$i.jpg" : null,
+        'image_url' => 0 === $i % 4 ? "http://127.0.0.1:1/img$i.jpg" : null,
         'image_fetched_at' => $i % 2 ? $stamp : null,
         'guid' => "guid-$i",
         'published_at' => $start->modify("-{$i} hours")->format('Y-m-d H:i:s'),
-        'is_visible' => $i % 9 === 0 ? 0 : 1,
+        'is_visible' => 0 === $i % 9 ? 0 : 1,
         'created_at' => $stamp,
         'updated_at' => $stamp,
     ]);

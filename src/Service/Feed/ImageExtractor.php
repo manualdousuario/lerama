@@ -18,7 +18,7 @@ class ImageExtractor
 
     private const RETRY_WINDOW_HOURS = 48;
 
-    /** @var null|callable(string): void */
+    /** @var callable(string): void|null */
     private $out;
 
     public function __construct(
@@ -31,17 +31,16 @@ class ImageExtractor
     }
 
     /**
-     * @param null|callable(string): void $out
+     * @param callable(string): void|null $out
      */
     public function setOutput(?callable $out): void
     {
         $this->out = $out;
     }
 
-
     private function say(string $message): void
     {
-        if ($this->out !== null) {
+        if (null !== $this->out) {
             ($this->out)($message);
         }
     }
@@ -56,12 +55,12 @@ class ImageExtractor
             $items = $this->fetchPendingItems($this->batchSize);
             $batchCount = count($items);
 
-            if ($batchCount === 0) {
+            if (0 === $batchCount) {
                 break;
             }
 
             foreach ($items as $item) {
-                $processed++;
+                ++$processed;
                 $itemId = (int) $item['id'];
 
                 $this->connection->update('feed_items', ['image_fetched_at' => date('Y-m-d H:i:s')], ['id' => $itemId]);
@@ -69,12 +68,12 @@ class ImageExtractor
                 $imageUrl = $this->extractImageFromUrl($item['url']);
                 if ($imageUrl) {
                     $this->connection->update('feed_items', ['image_url' => $imageUrl], ['id' => $itemId]);
-                    $success++;
+                    ++$success;
                 } else {
-                    $failed++;
+                    ++$failed;
                 }
 
-                if ($limit !== null && $processed >= $limit) {
+                if (null !== $limit && $processed >= $limit) {
                     break 2;
                 }
             }
@@ -108,7 +107,6 @@ class ImageExtractor
         );
     }
 
-
     public function extractImageFromUrl(?string $url): ?string
     {
         if (empty($url)) {
@@ -128,7 +126,7 @@ class ImageExtractor
                 // through to the next proxy (or the direct attempt) instead of
                 // giving up on the first config.
                 $imageUrl = $this->fetchImageUrl($client, $url);
-                if ($imageUrl !== null) {
+                if (null !== $imageUrl) {
                     return $imageUrl;
                 }
             } catch (\Throwable $e) {
@@ -142,21 +140,21 @@ class ImageExtractor
     private function fetchImageUrl(Client $client, string $url): ?string
     {
         $response = $client->get($url);
-        if ($response->getStatusCode() !== 200) {
+        if (200 !== $response->getStatusCode()) {
             throw new \RuntimeException("HTTP Status {$response->getStatusCode()}");
         }
 
         $imageUrl = $this->matchOgImage((string) $response->getBody());
-        if ($imageUrl === null) {
+        if (null === $imageUrl) {
             return null;
         }
 
         $imageUrl = $this->resolveUrl($url, $imageUrl);
-        if ($imageUrl === null || strlen($imageUrl) > self::MAX_URL_LENGTH) {
+        if (null === $imageUrl || strlen($imageUrl) > self::MAX_URL_LENGTH) {
             return null;
         }
 
-        if (! UrlValidator::validate($imageUrl)['valid']) {
+        if (!UrlValidator::validate($imageUrl)['valid']) {
             $this->say("Rejected og:image {$imageUrl} from {$url}");
 
             return null;
@@ -171,7 +169,7 @@ class ImageExtractor
         $scheme = $parsed['scheme'] ?? 'https';
         $host = $parsed['host'] ?? '';
 
-        if ($host === '') {
+        if ('' === $host) {
             return null;
         }
 
@@ -207,11 +205,11 @@ class ImageExtractor
 
         foreach ($patterns as $index => $pattern) {
             if (preg_match($pattern, $html, $matches)) {
-                $value = trim($index === 0 ? $matches[3] : $matches[2]);
+                $value = trim(0 === $index ? $matches[3] : $matches[2]);
 
                 $value = html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-                if ($value !== '') {
+                if ('' !== $value) {
                     return $value;
                 }
             }

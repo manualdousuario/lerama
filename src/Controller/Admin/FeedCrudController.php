@@ -213,7 +213,7 @@ final class FeedCrudController extends AbstractCrudController
      * Duas etapas no mesmo endereço: a primeira pergunta o novo valor, a segunda
      * chega com ele em "values" e aplica.
      *
-     * @param list<mixed>                              $options
+     * @param list<mixed>                                 $options
      * @param callable(list<int>, list<string|int>): void $apply
      */
     private function bulk(BatchActionDto $batch, Request $request, string $what, array $options, callable $apply, bool $multiple = true): Response

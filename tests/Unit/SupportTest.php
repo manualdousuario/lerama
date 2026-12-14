@@ -92,7 +92,7 @@ final class SupportTest extends TestCase
     {
         self::assertSame(
             ['search' => 'bolo', 'tag' => null],
-            QueryParams::all(Request::create("/?search=+bolo+&tag=%20%E2%80%8B&lista[]=x")),
+            QueryParams::all(Request::create('/?search=+bolo+&tag=%20%E2%80%8B&lista[]=x')),
         );
     }
 }

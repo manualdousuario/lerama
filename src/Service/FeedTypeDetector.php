@@ -22,7 +22,7 @@ class FeedTypeDetector
         try {
             $response = $this->httpClient->get($url);
 
-            if ($response->getStatusCode() !== 200) {
+            if (200 !== $response->getStatusCode()) {
                 if ($feedId) {
                     $this->pauseFeedWithError($feedId, "HTTP error: Status code {$response->getStatusCode()}");
                 }
@@ -31,7 +31,7 @@ class FeedTypeDetector
             }
 
             $content = (string) $response->getBody();
-            if ($content === '') {
+            if ('' === $content) {
                 if ($feedId) {
                     $this->pauseFeedWithError($feedId, 'Empty response received');
                 }
@@ -83,7 +83,7 @@ class FeedTypeDetector
     {
         json_decode($content);
 
-        return json_last_error() === JSON_ERROR_NONE;
+        return JSON_ERROR_NONE === json_last_error();
     }
 
     private function isCsv(string $content): bool
@@ -96,7 +96,7 @@ class FeedTypeDetector
         $firstLine = trim($lines[0]);
         $secondLine = trim($lines[1]);
 
-        if (! str_contains($firstLine, ',') || ! str_contains($secondLine, ',')) {
+        if (!str_contains($firstLine, ',') || !str_contains($secondLine, ',')) {
             return false;
         }
 
@@ -117,7 +117,7 @@ class FeedTypeDetector
     {
         libxml_use_internal_errors(true);
         $xml = simplexml_load_string($content);
-        if ($xml === false) {
+        if (false === $xml) {
             return 'xml';
         }
 
@@ -125,7 +125,7 @@ class FeedTypeDetector
             return 'rss2';
         }
 
-        if (isset($xml->entry) || $xml->getName() === 'feed') {
+        if (isset($xml->entry) || 'feed' === $xml->getName()) {
             return 'atom';
         }
 
@@ -133,7 +133,7 @@ class FeedTypeDetector
             return 'rdf';
         }
 
-        if (isset($xml->item) && ! isset($xml->channel)) {
+        if (isset($xml->item) && !isset($xml->channel)) {
             return 'rss1';
         }
 

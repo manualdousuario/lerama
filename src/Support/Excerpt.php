@@ -8,7 +8,7 @@ class Excerpt
 
     public static function make(?string $html, int $length): string
     {
-        if ($html === null || $html === '') {
+        if (null === $html || '' === $html) {
             return '';
         }
 
@@ -19,6 +19,6 @@ class Excerpt
     {
         $excerpt = self::make($html, self::STORAGE_LENGTH);
 
-        return $excerpt !== '' ? $excerpt : null;
+        return '' !== $excerpt ? $excerpt : null;
     }
 }

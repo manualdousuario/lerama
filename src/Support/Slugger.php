@@ -12,14 +12,14 @@ class Slugger
     {
         if (class_exists(\Transliterator::class)) {
             $transliterator = \Transliterator::create('Any-Latin; Latin-ASCII');
-            if ($transliterator !== null) {
+            if (null !== $transliterator) {
                 return $transliterator->transliterate($value);
             }
         }
 
         $converted = @iconv('UTF-8', 'ASCII//TRANSLIT', $value);
 
-        return $converted !== false ? $converted : $value;
+        return false !== $converted ? $converted : $value;
     }
 
     public static function slug(string $value): string

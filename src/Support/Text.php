@@ -10,7 +10,7 @@ class Text
     {
         $value = (string) $value;
 
-        for ($i = 0; $i < self::MAX_DECODE_PASSES; $i++) {
+        for ($i = 0; $i < self::MAX_DECODE_PASSES; ++$i) {
             $decoded = html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
             if ($decoded === $value) {
@@ -27,6 +27,6 @@ class Text
     {
         $value = trim(self::decodeEntities($value));
 
-        return $value !== '' ? $value : null;
+        return '' !== $value ? $value : null;
     }
 }

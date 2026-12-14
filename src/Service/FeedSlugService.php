@@ -15,15 +15,15 @@ final readonly class FeedSlugService
     public static function fromUrl(string $url): string
     {
         $parsed = parse_url($url);
-        if ($parsed === false || empty($parsed['host'])) {
+        if (false === $parsed || empty($parsed['host'])) {
             return '';
         }
 
         $parts = [$parsed['host']];
-        if (! empty($parsed['path']) && $parsed['path'] !== '/') {
+        if (!empty($parsed['path']) && '/' !== $parsed['path']) {
             $parts[] = $parsed['path'];
         }
-        if (! empty($parsed['query'])) {
+        if (!empty($parsed['query'])) {
             $parts[] = $parsed['query'];
         }
 
@@ -36,7 +36,7 @@ final readonly class FeedSlugService
         $counter = 1;
 
         while ($this->feeds->slugExists($slug, $excludeFeedId)) {
-            $counter++;
+            ++$counter;
             $slug = $baseSlug.'-'.$counter;
         }
 
@@ -47,6 +47,6 @@ final readonly class FeedSlugService
     {
         $baseSlug = self::fromUrl($siteUrl);
 
-        return $this->makeUnique($baseSlug === '' ? 'feed' : $baseSlug, $excludeFeedId);
+        return $this->makeUnique('' === $baseSlug ? 'feed' : $baseSlug, $excludeFeedId);
     }
 }

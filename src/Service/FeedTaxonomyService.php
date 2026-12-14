@@ -16,8 +16,8 @@ class FeedTaxonomyService
     }
 
     /**
-     * @param  array<int>  $feedIds
-     * @param  array<int>  $categoryIds
+     * @param array<int> $feedIds
+     * @param array<int> $categoryIds
      */
     public function replaceCategories(array $feedIds, array $categoryIds): void
     {
@@ -29,8 +29,8 @@ class FeedTaxonomyService
     }
 
     /**
-     * @param  array<int>  $feedIds
-     * @param  array<int>  $tagIds
+     * @param array<int> $feedIds
+     * @param array<int> $tagIds
      */
     public function replaceTags(array $feedIds, array $tagIds): void
     {
