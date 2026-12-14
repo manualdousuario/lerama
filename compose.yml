@@ -1,14 +1,14 @@
 services:
   lerama:
-    image: ghcr.io/manualdousuario/lerama:3
+    image: ghcr.io/manualdousuario/lerama:5.0
     container_name: lerama
     environment:
       TZ: ${TZ:-UTC}
       APP_URL: https://lerama.lab
       APP_LOCALE: pt_BR
-      # Optional. Generated and persisted automatically when unset; set it
-      # explicitly to keep sessions valid across container recreation.
-      APP_KEY:
+      # Optional. Generated automatically when unset; set it explicitly to use
+      # more than one container. APP_KEY, from 4.x, is still accepted.
+      APP_SECRET:
       LERAMA_DB_HOST: db
       LERAMA_DB_PORT: 3306
       LERAMA_DB_NAME: lerama

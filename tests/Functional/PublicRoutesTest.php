@@ -128,6 +128,18 @@ final class PublicRoutesTest extends WebTestCase
     }
 
     /**
+     * Um módulo data: é bloqueado pelo script-src e derruba todos os outros.
+     */
+    public function testImportMapRespectsTheCsp(): void
+    {
+        foreach (['/feed-builder', '/shuffle', '/suggest-feed'] as $url) {
+            $importMap = $this->client->request('GET', $url)->filter('script[type="importmap"]')->text();
+            self::assertStringContainsString('"app"', $importMap);
+            self::assertStringNotContainsString('data:', $importMap);
+        }
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function json(string $url): array

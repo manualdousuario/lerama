@@ -12,10 +12,5 @@ if [ "$(id -u)" = "0" ]; then
     run_as="s6-setuidgid www-data"
 fi
 
-trap 'exit 0' TERM INT
-
-while :; do
-    $run_as php artisan schedule:run --no-interaction
-    sleep $((60 - $(date +%S | sed 's/^0//'))) &
-    wait $!
-done
+# Sai de hora em hora para devolver a memória; o s6 sobe de novo.
+exec $run_as php bin/console messenger:consume scheduler_default --time-limit=3600 --no-interaction --quiet

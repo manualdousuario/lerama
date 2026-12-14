@@ -308,6 +308,16 @@
     }
 }
 
+/*
+ * Estado inicial do data-loading do LiveComponent. Vem daqui, e não do pacote,
+ * porque o AssetMapper importa CSS por uma URL data:, que a CSP bloqueia.
+ */
+[data-loading=''],
+[data-loading='show'],
+[data-loading*='|show'] {
+    display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

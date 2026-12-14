@@ -1,7 +1,10 @@
 parameters:
     # Padrões das variáveis de ambiente. As linhas com outro env() dentro são
     # nomes aceitos por compatibilidade com as versões 4.x.
-    lerama.legacy_app_key: '%env(default::APP_KEY)%'
+    lerama.legacy_app_key: '%env(default:lerama.generated_secret:APP_KEY)%'
+    # Criado por docker/entrypoint.d/10-lerama-secret.sh.
+    lerama.generated_secret: '%env(default::file:APP_SECRET_FILE)%'
+    env(APP_SECRET_FILE): '%kernel.project_dir%/storage/app/.app_secret'
     lerama.legacy_sentry_dsn: '%env(default::SENTRY_LARAVEL_DSN)%'
     lerama.sentry_environment: production
     lerama.sentry_traces: 0

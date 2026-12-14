@@ -36,6 +36,7 @@ final class DashboardController extends AbstractDashboardController
     {
         return Crud::new()
             ->setDateTimeFormat('dd/MM/yyyy HH:mm')
+            ->hideNullValues()
             ->showEntityActionsInlined();
     }
 
