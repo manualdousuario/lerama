@@ -1,5 +1,4 @@
 mailer:
-    # MAILER_DSN, se definida; senão é montada a partir de SMTP_*.
     # Ver App\Mailer\SmtpDsnEnvVarProcessor.
     dsn: '%env(smtp_dsn:MAILER_DSN)%'
     # Envio direto: quem chama registra a falha no log.

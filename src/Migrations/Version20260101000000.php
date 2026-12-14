@@ -8,7 +8,7 @@ use Doctrine\Migrations\AbstractMigration;
 /**
  * Esquema base. O SQL é escrito à mão porque índices com prefixo, FULLTEXT e
  * ENUM não sobrevivem ao diff do Doctrine, e é idempotente porque os bancos das
- * versões 4.x (Laravel) já têm estas tabelas.
+ * versões 4.x já têm estas tabelas.
  */
 final class Version20260101000000 extends AbstractMigration
 {

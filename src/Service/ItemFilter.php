@@ -2,9 +2,6 @@
 
 namespace App\Service;
 
-/**
- * Filtros da página inicial.
- */
 final readonly class ItemFilter
 {
     public function __construct(

@@ -9,7 +9,7 @@ use Doctrine\ORM\Query\SqlWalker;
 use Doctrine\ORM\Query\TokenType;
 
 /**
- * Busca no índice FULLTEXT: MATCH_AGAINST(i.title, i.content, :termo).
+ * MATCH_AGAINST(i.title, i.content, :termo).
  */
 final class MatchAgainst extends FunctionNode
 {

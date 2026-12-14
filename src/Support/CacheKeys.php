@@ -2,10 +2,6 @@
 
 namespace App\Support;
 
-/**
- * Centralized cache keys. Controllers and CacheWarmer share these so their
- * hashes can never drift apart.
- */
 class CacheKeys
 {
     public const TTL_ITEMS = [60, 600];

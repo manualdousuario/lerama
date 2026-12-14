@@ -6,8 +6,6 @@ use App\Support\HttpClient;
 use Doctrine\DBAL\Connection;
 use GuzzleHttp\Client;
 
-// Detects a feed's type (rss1/rss2/atom/rdf/csv/json/xml) by fetching and
-// inspecting its content.
 class FeedTypeDetector
 {
     private Client $httpClient;

@@ -1,4 +1,3 @@
-{# Ação que altera algo: vai por POST, com token. #}
 <form method="post" action="{{ action.linkUrl }}" class="d-inline">
     <input type="hidden" name="token" value="{{ csrf_token('admin-action') }}">
     <button type="submit" class="btn btn-sm btn-link p-0" title="{{ action.label|trans }}" aria-label="{{ action.label|trans }}">

@@ -56,9 +56,9 @@ final class AdminTest extends WebTestCase
     }
 
     /**
-     * Hash gerado por Hash::make() do Laravel: quem já tem conta continua entrando.
+     * Contas criadas até a 4.x usam bcrypt.
      */
-    public function testPasswordFromTheLaravelVersionStillWorks(): void
+    public function testBcryptPasswordsStillWork(): void
     {
         self::em()->persist((new User())->setName('antigo')->setEmail('admin@lerama.local')->setPassword(password_hash('strong-password-123', \PASSWORD_BCRYPT, ['cost' => 12])));
         self::em()->flush();
@@ -308,9 +308,6 @@ final class AdminTest extends WebTestCase
         $this->client->submit($form);
     }
 
-    /**
-     * As duas etapas: escolher os feeds na lista e depois o novo valor.
-     */
     private function bulk(string $action, Feed $feed, string $value): void
     {
         $button = $this->client->request('GET', '/admin/feeds')->filter('[data-action-name="'.$action.'"]');

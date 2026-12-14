@@ -11,7 +11,7 @@ use Symfony\Component\Lock\LockFactory;
  * Stale-while-revalidate: até $ttl[0] segundos o valor é fresco; dali até
  * $ttl[1] ele ainda é entregue na hora, e o recálculo fica para depois da
  * resposta. O contrato de cache do Symfony só recalcula durante a requisição
- * ou em um worker do Messenger, por isso esta classe.
+ * ou em um worker do Messenger.
  */
 final readonly class SwrCache
 {

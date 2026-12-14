@@ -86,14 +86,12 @@
                 </p>
             </div>
         {% else %}
-            {# List View #}
             <ul id="list-view" class="list-none p-0" role="list">
                 {% for item in items %}
                     <twig:ItemRow :item="item" />
                 {% endfor %}
             </ul>
 
-            {# Cards View #}
             <div id="cards-view" class="hidden grid grid-cols-1 gap-3 p-3 md:grid-cols-2 lg:grid-cols-3">
                 {% for item in items %}
                     <twig:ItemCard :item="item" />

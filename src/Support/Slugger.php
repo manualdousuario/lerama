@@ -2,24 +2,11 @@
 
 namespace App\Support;
 
-/**
- * Portable slug transliteration. Prefers intl (ICU), which matches iconv on
- * Linux; iconv itself is inconsistent on Windows.
- */
 class Slugger
 {
     public static function transliterate(string $value): string
     {
-        if (class_exists(\Transliterator::class)) {
-            $transliterator = \Transliterator::create('Any-Latin; Latin-ASCII');
-            if (null !== $transliterator) {
-                return $transliterator->transliterate($value);
-            }
-        }
-
-        $converted = @iconv('UTF-8', 'ASCII//TRANSLIT', $value);
-
-        return false !== $converted ? $converted : $value;
+        return transliterator_transliterate('Any-Latin; Latin-ASCII', $value) ?: $value;
     }
 
     public static function slug(string $value): string

@@ -1,6 +1,4 @@
-// Tailwind inlines the tabler-icons-webfont @import but keeps its relative
-// url(./fonts/...), which would resolve against public/assets/css/. Rewrite
-// them to the absolute path where the fonts are actually served.
+// Tailwind keeps the package's url(./fonts/...), which would point inside public/assets/css/.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

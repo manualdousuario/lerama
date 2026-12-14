@@ -8,13 +8,9 @@ use GuzzleHttp\Client;
 use Symfony\Component\Filesystem\Filesystem;
 
 /**
- * Generates local thumbnails from remote images (center crop + GD resize),
- * written to storage/app/public/thumbnails and served through the public/storage link at
- * /storage/thumbnails/{md5}.jpg. Falls back to the original URL on any failure.
- *
- * Failures leave a {md5}.fail marker so the same broken, oversized or
- * unsupported image isn't downloaded again on every page view and cache warm.
- * It lives on disk rather than in the cache, which is flushed on every write.
+ * Returns the original URL when the thumbnail cannot be made, and leaves a
+ * {md5}.fail marker so the image isn't downloaded again on every page view.
+ * The marker is on disk because the cache is flushed on every write.
  */
 class ThumbnailService
 {

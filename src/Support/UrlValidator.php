@@ -10,7 +10,7 @@ class UrlValidator
     /**
      * @return array{valid: bool, error?: string}
      */
-    public static function validate(string $url, bool $checkDns = false): array
+    public static function validate(string $url): array
     {
         if (empty($url)) {
             return ['valid' => false, 'error' => 'URL is empty'];
@@ -37,24 +37,11 @@ class UrlValidator
             return ['valid' => false, 'error' => 'Private or reserved IP addresses are not allowed'];
         }
 
-        if ($checkDns) {
-            $records = dns_get_record($host, DNS_A | DNS_AAAA);
-            if (false === $records) {
-                return ['valid' => false, 'error' => 'Could not resolve hostname'];
-            }
-            foreach ($records as $record) {
-                $resolvedIp = $record['ip'] ?? $record['ipv6'] ?? null;
-                if (null !== $resolvedIp && !filter_var($resolvedIp, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-                    return ['valid' => false, 'error' => 'Hostname resolves to a private or reserved IP address'];
-                }
-            }
-        }
-
         return ['valid' => true];
     }
 
     /**
-     * Validates a URL used for public redirects (random/shuffle).
+     * For public redirects (random/shuffle).
      */
     public static function validateRedirectUrl(string $url): bool
     {
@@ -62,9 +49,8 @@ class UrlValidator
     }
 
     /**
-     * Resolvers accept more than dotted-quad notation: bracketed IPv6, plain
-     * decimal (2130706433) and octal/hex octets (0177.0.0.1) all reach
-     * 127.0.0.1. Fold them into a canonical form before the range checks.
+     * 2130706433, 0177.0.0.1 and [::1] all reach localhost, so convert them
+     * before the range checks.
      */
     private static function normalizeHost(string $host): string
     {

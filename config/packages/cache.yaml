@@ -1,11 +1,9 @@
 cache:
     pools:
-        # Páginas e listagens. É limpo por inteiro a cada escrita, por isso
-        # nada que precise sobreviver a uma escrita pode morar aqui.
+        # Limpo por inteiro a cada escrita.
         cache.content:
             adapter: cache.app
-        # Uma semana por domínio. Não é limpo pelas escritas. Com Redis configurado,
-        # App\Cache\FaviconPoolFactory usa o Redis no lugar deste.
+        # Trocado pelo Redis em App\Cache\FaviconPoolFactory, se configurado.
         cache.favicons:
             adapter: cache.app
 

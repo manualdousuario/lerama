@@ -2,7 +2,6 @@
 
 namespace App\Support;
 
-// Regex-based sanitizer for feed item HTML embedded in RSS/JSON output.
 class HtmlSanitizer
 {
     public static function sanitize(?string $html): string

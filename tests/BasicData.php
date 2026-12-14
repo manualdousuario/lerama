@@ -12,9 +12,6 @@ use App\Enum\FeedType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
-/**
- * Para uso em KernelTestCase e derivadas.
- */
 trait BasicData
 {
     protected static function em(): EntityManagerInterface

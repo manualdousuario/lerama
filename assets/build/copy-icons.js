@@ -1,5 +1,4 @@
-// Copy only the Tabler webfont faces referenced by app.min.css. The package
-// ships every weight plus ~106 MB of SVG fonts we never serve.
+// The package also ships ~106 MB of SVG fonts, so copy only what app.min.css uses.
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

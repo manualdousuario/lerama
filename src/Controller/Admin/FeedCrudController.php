@@ -123,7 +123,6 @@ final class FeedCrudController extends AbstractCrudController
                 ->setHelp('admin.feed_form.feed_type_help')
                 ->setFormTypeOption('choice_label', static fn (FeedType $type): string => strtoupper($type->value))
                 ->setFormTypeOption('placeholder', 'admin.feed_form.auto_detect'),
-            // Um feed novo sempre começa online.
             ChoiceField::new('status', 'common.status')->setColumns(6)->setRequired(true)->hideWhenCreating(),
             BooleanField::new('proxyOnly', 'admin.feed_form.proxy_only')->setColumns(12),
             BooleanField::new('shuffle', 'admin.feed_form.shuffle')->setColumns(12),
@@ -170,9 +169,6 @@ final class FeedCrudController extends AbstractCrudController
         parent::updateEntity($entityManager, $entityInstance);
     }
 
-    /**
-     * O select de status da listagem.
-     */
     #[AdminRoute('/{entityId}/status', name: 'status', options: ['methods' => ['POST']])]
     public function changeStatus(#[MapEntity(id: 'entityId')] Feed $feed, Request $request, EntityManagerInterface $em): Response
     {

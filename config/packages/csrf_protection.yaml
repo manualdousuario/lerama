@@ -1,6 +1,5 @@
-# Tokens na sessão. A variante sem estado compara o cabeçalho Origin com o
-# endereço da requisição e falha atrás de um proxy que não envia
-# X-Forwarded-Proto, comum entre as instalações existentes.
+# Tokens na sessão: a variante sem estado falha atrás de um proxy que não envia
+# X-Forwarded-Proto.
 framework:
     form:
         csrf_protection: true

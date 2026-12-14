@@ -6,9 +6,6 @@ services:
       TZ: ${TZ:-UTC}
       APP_URL: https://lerama.lab
       APP_LOCALE: pt_BR
-      # Optional. Generated automatically when unset; set it explicitly to use
-      # more than one container. APP_KEY, from 4.x, is still accepted.
-      APP_SECRET:
       LERAMA_DB_HOST: db
       LERAMA_DB_PORT: 3306
       LERAMA_DB_NAME: lerama
@@ -17,7 +14,7 @@ services:
       ADMIN_USERNAME: admin
       ADMIN_PASSWORD:
       ADMIN_EMAIL:
-      # Optional. Comma-separated proxy URLs (http://user:pass@host:port)
+      # http://user:pass@host:port, comma-separated
       PROXY_URL:
       SMTP_HOST: smtp.resend.com
       SMTP_PORT: 587
@@ -26,7 +23,6 @@ services:
       SMTP_SECURE: tls
       SMTP_FROM_EMAIL: lerama@lerama.lab
       SMTP_FROM_NAME: Lerama
-      CACHE_DEFAULT_TTL: 300
     ports:
       - 80:8080
     volumes:

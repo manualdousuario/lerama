@@ -7,9 +7,6 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
-/**
- * Monta o endereço de /feed/rss e /feed/json para as categorias e tags marcadas.
- */
 #[AsLiveComponent]
 final class FeedBuilder
 {

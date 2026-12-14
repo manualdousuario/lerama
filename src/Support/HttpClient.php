@@ -43,8 +43,6 @@ class HttpClient
     }
 
     /**
-     * Leaner config used for image extraction.
-     *
      * @return array<string, mixed>
      */
     public static function imageConfig(): array

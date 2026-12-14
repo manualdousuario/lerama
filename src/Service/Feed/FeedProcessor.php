@@ -21,15 +21,13 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Aggregator core.
- *
  * - Feeds are selected by next_fetch_at, FEED_MAX_PER_RUN per run
  * - Backoff: +3600s on error, +86400s on success/304
  * - State machine: online -> paused (error threshold) -> offline (72h paused)
  * - Conditional HTTP via ETag/Last-Modified
  * - Dedupe by cursor (last_post_id) plus INSERT IGNORE on (feed_id, guid)
  * - Pagination capped at 5 pages / 100 items per run
- * - Bulk insert bypasses events, so counters are recomputed in aggregate
+ * - Bulk insert bypasses events, so counters are recomputed in aggregate.
  */
 class FeedProcessor
 {
@@ -49,8 +47,6 @@ class FeedProcessor
 
     private array $itemBuffer = [];
 
-    // Items actually inserted during the current run; drives the conditional
-    // cache flush (runs with no new items leave the cache intact).
     private int $runInserted = 0;
 
     /** @var callable(string): void|null */
@@ -510,7 +506,6 @@ class FeedProcessor
         throw new \RuntimeException("Failed to fetch feed {$url} after all attempts: {$lastMessage}");
     }
 
-    // Detects CDN/anti-bot blocks: Cloudflare challenges, captchas, rate limits.
     private function isCdnBlocked(int $status, string $body, $response = null): bool
     {
         if (in_array($status, [403, 429, 503], true)) {
@@ -1084,15 +1079,12 @@ class FeedProcessor
 
     private function bufferItem(array $item): void
     {
-        // Bulk inserts bypass the FeedItem entity, so the excerpt is
-        // pre-computed here (single funnel for rss/csv/json/xml items).
+        // Bulk inserts bypass the FeedItem entity, which would fill this in.
         $item['excerpt'] = Excerpt::forStorage($item['content'] ?? null);
 
         $this->itemBuffer[] = $item;
     }
 
-    // INSERT IGNORE in chunks of 100 without events, then recount the feed
-    // and its taxonomy in aggregate.
     private function flushAndRecount(int $feedId, array $feed): int
     {
         if (empty($this->itemBuffer)) {
@@ -1114,7 +1106,7 @@ class FeedProcessor
         return $inserted;
     }
 
-    // Scoped to the feed: guid is not globally unique (a legacy bug).
+    // guid is unique per feed, not globally.
     private function findItemIdByGuid(int $feedId, string $guid): ?int
     {
         $id = $this->connection->fetchOne(
@@ -1131,9 +1123,6 @@ class FeedProcessor
     }
 
     /**
-     * Classifies item content: WordPress password-protected posts, Substack
-     * "Read more" stubs and subscriber-only markers.
-     *
      * @return array{status: string, reason: string}
      */
     public function checkRealContent(?string $content, ?string $url = ''): array

@@ -8,9 +8,6 @@ use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Query\QueryBuilder;
 
-/**
- * Listagem pública de feeds, com cache.
- */
 final readonly class FeedListing
 {
     public const PER_PAGE = 50;

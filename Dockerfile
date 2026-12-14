@@ -1,6 +1,5 @@
 # syntax=docker/dockerfile:1
 
-# O Tailwind procura as classes usadas nos templates e no JavaScript.
 FROM node:22-alpine AS assets
 WORKDIR /build
 
@@ -23,12 +22,10 @@ COPY composer.json composer.lock symfony.lock ./
 RUN composer install --no-dev --no-interaction --no-progress --prefer-dist \
     --no-scripts --no-autoloader
 
-# Stage 4: application
 FROM base
 WORKDIR /var/www/html
 
-# AUTORUN_ENABLED liga as automações de Laravel da imagem base, que derrubam o
-# container quando não há artisan. As do Lerama estão em docker/entrypoint.d.
+# Com AUTORUN_ENABLED a imagem base procura o artisan e derruba o container.
 ENV APP_ENV=prod \
     APP_DEBUG=0 \
     PHP_OPCACHE_ENABLE=1 \

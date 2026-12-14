@@ -122,9 +122,7 @@ class ImageExtractor
             try {
                 $client = new Client($attempt['config']);
 
-                // A 200 with no usable og:image is a miss, not a success: fall
-                // through to the next proxy (or the direct attempt) instead of
-                // giving up on the first config.
+                // A 200 without og:image may be a block page, so try the next config.
                 $imageUrl = $this->fetchImageUrl($client, $url);
                 if (null !== $imageUrl) {
                     return $imageUrl;

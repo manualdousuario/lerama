@@ -1,6 +1,5 @@
 security:
     password_hashers:
-        # "auto" verifica os hashes bcrypt criados pelas versões 4.x.
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
 
     providers:

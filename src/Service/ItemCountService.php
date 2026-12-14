@@ -6,7 +6,7 @@ use App\Entity\FeedItem;
 use Doctrine\DBAL\Connection;
 
 /**
- * Maintains the item_count columns, replacing the 12 legacy MySQL triggers.
+ * Maintains the item_count columns.
  *
  * - feeds.item_count: every item of the feed, visible or not
  * - feeds.visible_item_count: only visible items (powers the public totals)
@@ -18,7 +18,6 @@ final readonly class ItemCountService
     {
     }
 
-    // AFTER INSERT ON feed_items.
     public function itemCreated(FeedItem $item): void
     {
         $this->connection->executeStatement(
@@ -31,7 +30,6 @@ final readonly class ItemCountService
         }
     }
 
-    // AFTER DELETE ON feed_items.
     public function itemDeleted(FeedItem $item): void
     {
         $this->connection->executeStatement(
@@ -44,7 +42,6 @@ final readonly class ItemCountService
         }
     }
 
-    // AFTER UPDATE ON feed_items, only when is_visible changed.
     public function itemVisibilityChanged(FeedItem $item): void
     {
         $this->connection->executeStatement(
@@ -56,32 +53,6 @@ final readonly class ItemCountService
     }
 
     /**
-     * Aggregate adjustment after a feed processor bulk insert, which bypasses
-     * Doctrine events.
-     *
-     * @param int $inserted rows actually inserted, after dedupe
-     * @param int $visible  how many of those are visible
-     */
-    public function bulkItemsInserted(int $feedId, int $inserted, int $visible): void
-    {
-        if ($inserted <= 0) {
-            return;
-        }
-
-        $this->connection->executeStatement(
-            'UPDATE feeds SET item_count = item_count + ?, visible_item_count = visible_item_count + ? WHERE id = ?',
-            [$inserted, $visible, $feedId]
-        );
-
-        if ($visible > 0) {
-            $this->adjustTaxonomy($feedId, $visible);
-        }
-    }
-
-    /**
-     * Recount taxonomy counters affected by feed<->category/tag association
-     * changes, mirroring the legacy pivot triggers.
-     *
      * @param array<int> $categoryIds
      * @param array<int> $tagIds
      */
@@ -112,7 +83,6 @@ final readonly class ItemCountService
         }
     }
 
-    // Recount a single feed and its taxonomy, after a processor bulk insert.
     public function recountFeedAndTaxonomy(int $feedId): void
     {
         $this->connection->executeStatement(
@@ -129,8 +99,6 @@ final readonly class ItemCountService
         $this->recountTaxonomy($categoryIds, $tagIds);
     }
 
-    // Apply ±delta to every category/tag linked to the feed, mirroring the
-    // update_{category,tag}_count_on_* triggers.
     private function adjustTaxonomy(int $feedId, int $delta): void
     {
         if ($delta > 0) {

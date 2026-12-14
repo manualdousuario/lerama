@@ -1,8 +1,7 @@
-/* Vanilla JS, no build step: theme toggle, badge copy, home view prefs. */
 (function () {
     'use strict';
 
-    /* --- Light/dark theme --------------------------------------------- */
+    /* Light/dark theme */
     function initTheme() {
         var toggle = document.getElementById('darkModeToggle');
         if (!toggle) return;
@@ -26,7 +25,7 @@
         });
     }
 
-    /* --- Mobile nav menu ------------------------------------------------ */
+    /* Mobile nav menu */
     function initMobileMenu() {
         var toggle = document.getElementById('mobileMenuToggle');
         var menu = document.getElementById('mobileMenu');
@@ -44,7 +43,7 @@
         });
     }
 
-    /* --- Copy badge --------------------------------------------------- */
+    /* Copy badge */
     function initBadgeCopy() {
         var btn = document.getElementById('copySeloLerama');
         if (!btn) return;
@@ -67,7 +66,7 @@
         });
     }
 
-    /* --- Home: saved view mode and filters ---------------------------- */
+    /* Home: saved view mode and filters */
     function initHomeView() {
         var simplifiedCheckbox = document.getElementById('simplified-view');
         var viewModeSelect = document.getElementById('view-mode');

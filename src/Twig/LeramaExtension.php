@@ -34,7 +34,7 @@ final readonly class LeramaExtension
     }
 
     /**
-     * Caminho com a data do arquivo, para o navegador não usar uma cópia velha.
+     * A data do arquivo na URL evita que o navegador use uma cópia velha.
      */
     #[AsTwigFunction('versioned')]
     public function versioned(string $path): string

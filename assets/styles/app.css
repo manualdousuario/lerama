@@ -3,13 +3,11 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Design tokens. "Paper" look: warm cream backgrounds, dark brown ink,
-   Lora serif for titles/content and system-ui for the interface. */
 @theme {
     --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --font-serif: "Lora", "Source Serif Pro", Georgia, "Times New Roman", serif;
 
-    /* Light — paper */
+    /* Light */
     --color-paper: #faf7f2;
     --color-paper-2: #f1ece2;
     --color-paper-3: #f5f0e6;
@@ -26,7 +24,7 @@
     --color-lagoon: #3d7a7e;
     --color-stone-warm: #6e6960;
 
-    /* Dark — ink */
+    /* Dark */
     --color-night: #1c1b19;
     --color-night-2: #2a2825;
     --color-night-3: #252320;
@@ -48,7 +46,6 @@
     --color-topbar-muted: #c4bdb0;
     --color-topbar-line: #3a3631;
     --color-topbar-btn: #4a443c;
-    --color-topbar-btn-hover: #5a5247;
 }
 
 @font-face {
@@ -99,13 +96,6 @@
 }
 
 @layer utilities {
-    .font-content {
-        font-family: var(--font-serif);
-        font-size: 1.0625rem;
-        line-height: 1.65;
-        max-width: 68ch;
-    }
-
     .ti {
         font-size: 1.05em;
         line-height: 1;
@@ -134,7 +124,7 @@
 }
 
 @layer components {
-    /* --- Buttons --- */
+    /* Buttons */
     .btn {
         @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent px-3 py-1.5 text-sm font-medium transition-colors select-none
             focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand
@@ -153,14 +143,6 @@
         @apply btn bg-moss text-white hover:bg-[#4a6533] active:bg-[#455e30] disabled:bg-[#8ba275];
     }
 
-    .btn-danger {
-        @apply btn bg-clay text-white hover:bg-[#8d3023] active:bg-[#842d21] disabled:bg-[#bd8779];
-    }
-
-    .btn-warning {
-        @apply btn bg-honey text-ink hover:bg-[#a47527] active:bg-[#9a6d24];
-    }
-
     .btn-secondary {
         @apply btn bg-stone-warm text-white hover:bg-[#5d5851] active:bg-[#565047] disabled:bg-[#8e887d];
     }
@@ -168,10 +150,6 @@
     .btn-outline {
         @apply btn border-line bg-transparent text-ink-soft hover:border-ink-faint hover:bg-paper-3 hover:text-ink
             dark:border-night-line dark:text-night-soft dark:hover:border-night-faint dark:hover:bg-night-2 dark:hover:text-night-ink;
-    }
-
-    .btn-outline-primary {
-        @apply btn border-brand text-brand hover:bg-brand hover:text-white dark:border-night-brand dark:text-night-brand dark:hover:bg-night-brand dark:hover:text-night;
     }
 
     .btn-outline-danger {
@@ -182,7 +160,7 @@
         @apply btn border-topbar-btn text-topbar-muted hover:bg-topbar-btn hover:text-topbar-text;
     }
 
-    /* --- Cards --- */
+    /* Cards */
     .card-hover {
         @apply card overflow-hidden transition-[transform,box-shadow] duration-200
             hover:-translate-y-0.5 hover:shadow-[0_6px_16px_rgba(40,32,20,0.10)]
@@ -193,7 +171,7 @@
         @apply font-serif text-lg leading-[1.3] font-medium tracking-[-0.005em];
     }
 
-    /* --- Item list (home) --- */
+    /* Item list (home) */
     .item-row {
         @apply block border-b border-line px-3 py-5 transition-colors first:pt-0 last:border-b-0
             hover:bg-paper-3 dark:border-night-line dark:hover:bg-night-2;
@@ -216,7 +194,7 @@
         @apply max-w-[68ch] font-serif text-[0.95rem] leading-[1.55] text-ink-soft dark:text-night-soft;
     }
 
-    /* --- Forms --- */
+    /* Forms */
     .label {
         @apply mb-1 block text-sm font-medium text-ink-strong dark:text-night-strong;
     }
@@ -240,7 +218,7 @@
         @apply mt-1 text-xs text-clay dark:text-night-clay;
     }
 
-    /* --- Status badges --- */
+    /* Status badges */
     .badge-online {
         @apply badge bg-moss/15 text-moss dark:bg-night-moss/15 dark:text-night-moss;
     }
@@ -253,15 +231,7 @@
         @apply badge bg-honey/20 text-[#8a6520] dark:bg-night-honey/15 dark:text-night-honey;
     }
 
-    .badge-pending {
-        @apply badge bg-lagoon/15 text-lagoon dark:bg-night-lagoon/15 dark:text-night-lagoon;
-    }
-
-    .badge-rejected {
-        @apply badge bg-stone-warm/15 text-stone-warm dark:bg-night-soft/15 dark:text-night-soft;
-    }
-
-    /* --- Pagination (/page/{n} URLs) --- */
+    /* Pagination (/page/{n} URLs) */
     .pagination {
         @apply flex items-center justify-center gap-1;
     }
@@ -283,7 +253,7 @@
             dark:border-night-line dark:text-night-faint;
     }
 
-    /* --- Tables --- */
+    /* Tables */
     .table {
         @apply w-full text-sm;
     }
@@ -301,17 +271,14 @@
         @apply bg-paper-3 dark:bg-night-hover;
     }
 
-    /* --- Accessibility --- */
+    /* Accessibility */
     .skip-link {
         @apply absolute -top-24 left-2 z-[100] rounded-b-md bg-topbar px-4 py-2.5 font-medium text-topbar-text no-underline transition-[top]
             focus:top-0 focus:outline-2 focus:outline-offset-[-2px] focus:outline-topbar-text;
     }
 }
 
-/*
- * Estado inicial do data-loading do LiveComponent. Vem daqui, e não do pacote,
- * porque o AssetMapper importa CSS por uma URL data:, que a CSP bloqueia.
- */
+/* Vem daqui porque a CSP bloqueia o CSS que o LiveComponent importa por data:. */
 [data-loading=''],
 [data-loading='show'],
 [data-loading*='|show'] {

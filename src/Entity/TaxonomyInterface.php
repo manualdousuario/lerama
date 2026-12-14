@@ -4,9 +4,6 @@ namespace App\Entity;
 
 use Doctrine\Common\Collections\Collection;
 
-/**
- * Categorias e tags: mesma estrutura, tabelas separadas.
- */
 interface TaxonomyInterface
 {
     public function getId(): ?int;

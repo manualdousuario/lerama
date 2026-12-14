@@ -4,10 +4,6 @@ namespace App\Service;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-/**
- * Builds the request attempt chain: up to 2 random proxies from PROXY_URL,
- * then a direct attempt.
- */
 class ProxyService
 {
     public const PROXY_ATTEMPTS = 2;

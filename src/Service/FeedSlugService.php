@@ -5,7 +5,6 @@ namespace App\Service;
 use App\Repository\FeedRepository;
 use App\Support\Slugger;
 
-// Builds unique feed slugs from site_url (host + path + query, transliterated).
 final readonly class FeedSlugService
 {
     public function __construct(private FeedRepository $feeds)
