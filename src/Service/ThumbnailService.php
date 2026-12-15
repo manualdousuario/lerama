@@ -273,12 +273,12 @@ class ThumbnailService
     private function createImageFromFile(string $filePath, string $mimeType): \GdImage|false
     {
         return match ($mimeType) {
-            'image/jpeg' => imagecreatefromjpeg($filePath),
-            'image/png' => imagecreatefrompng($filePath),
-            'image/gif' => imagecreatefromgif($filePath),
-            'image/webp' => imagecreatefromwebp($filePath),
-            'image/bmp' => imagecreatefrombmp($filePath),
-            'image/avif' => imagecreatefromavif($filePath),
+            'image/jpeg' => @imagecreatefromjpeg($filePath),
+            'image/png' => @imagecreatefrompng($filePath),
+            'image/gif' => @imagecreatefromgif($filePath),
+            'image/webp' => @imagecreatefromwebp($filePath),
+            'image/bmp' => @imagecreatefrombmp($filePath),
+            'image/avif' => @imagecreatefromavif($filePath),
             default => false,
         };
     }
