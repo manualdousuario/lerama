@@ -48,6 +48,8 @@ parameters:
     env(REDIS_FAVICON_DB): '2'
 
     lerama.languages: [pt_BR, en, es]
+    # Dias sem o script aparecer até o site sair do webring.
+    lerama.webring.ttl_days: 30
     # Volume montado pelas instalações Docker existentes.
     lerama.storage_dir: '%kernel.project_dir%/storage/app/public'
 

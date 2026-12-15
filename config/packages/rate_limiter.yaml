@@ -3,3 +3,7 @@ rate_limiter:
         policy: fixed_window
         limit: 5
         interval: '1 minute'
+    webring:
+        policy: sliding_window
+        limit: 60
+        interval: '1 minute'

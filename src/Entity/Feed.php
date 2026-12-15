@@ -89,6 +89,10 @@ class Feed implements \Stringable
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $pausedAt = null;
 
+    /** Última vez que o script do webring rodou no site. Escrito por App\Service\Webring. */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $webringSeenAt = null;
+
     /** Mantidos por App\Service\ItemCountService, nunca pelo ORM. */
     #[ORM\Column(options: ['unsigned' => true, 'default' => 0])]
     private int $itemCount = 0;
@@ -269,6 +273,11 @@ class Feed implements \Stringable
     public function getPausedAt(): ?\DateTimeImmutable
     {
         return $this->pausedAt;
+    }
+
+    public function getWebringSeenAt(): ?\DateTimeImmutable
+    {
+        return $this->webringSeenAt;
     }
 
     public function getItemCount(): int

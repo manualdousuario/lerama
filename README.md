@@ -23,6 +23,10 @@ As outras variáveis estão em [`config/services.yaml`](config/services.yaml).
 
 Faça um backup do banco, troque a tag da imagem para `5.0` e recrie o container. O resto do `compose.yml` continua valendo, e será preciso entrar de novo no painel. Os comandos passaram de `php artisan` para `php bin/console`.
 
+## Webring
+
+Sites cadastrados podem entrar no webring do Lerama colando o código mostrado em `/webring`. O script `public/webring.js` consulta `/webring/check` e mostra uma barra com o site anterior, o próximo e um aleatório. O site entra na primeira vez que o script roda nele, desde que o endereço bata com o `site_url` do feed e o feed esteja online ou pausado. Sai se o script ficar `lerama.webring.ttl_days` dias (30 por padrão) sem aparecer.
+
 ## Comandos
 
 O container já executa a coleta, a verificação e o cache nos horários certos. Para rodar à mão:

@@ -30,6 +30,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\UrlField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\BooleanFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
+use EasyCorp\Bundle\EasyAdminBundle\Filter\DateTimeFilter;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -98,7 +99,8 @@ final class FeedCrudController extends AbstractCrudController
 
         return $filters
             ->add(ChoiceFilter::new('status', 'common.status')->setChoices($statuses))
-            ->add(BooleanFilter::new('shuffle', 'feeds.shuffle'));
+            ->add(BooleanFilter::new('shuffle', 'feeds.shuffle'))
+            ->add(DateTimeFilter::new('webringSeenAt', 'admin.feed_form.webring_seen_at'));
     }
 
     public function configureFields(string $pageName): iterable
@@ -110,6 +112,7 @@ final class FeedCrudController extends AbstractCrudController
                 ChoiceField::new('status', 'common.status')->setTemplatePath('admin/field/feed_status.html.twig'),
                 BooleanField::new('shuffle', 'feeds.shuffle'),
                 DateTimeField::new('lastChecked', 'feeds.verification'),
+                DateTimeField::new('webringSeenAt', 'admin.feed_form.webring_seen_at'),
             ];
         }
 

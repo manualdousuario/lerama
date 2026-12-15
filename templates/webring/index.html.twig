@@ -1,0 +1,60 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% set active = 'webring' %}
+
+{% set title = 'webring.title'|trans %}
+
+{% set snippet %}<div id="lerama-webring"></div>
+<script src="{{ app_url|trim('/', 'right') }}/webring.js" async></script>{% endset %}
+
+{% block content %}
+    <div class="card mb-6">
+        <div class="border-b border-line p-4 dark:border-night-line">
+            <h1 class="mt-1 mb-1 text-lg">
+                <i class="ti ti-circles-relation me-1" aria-hidden="true"></i>
+                {{ 'webring.title'|trans }}
+            </h1>
+        </div>
+        <div class="p-4">
+            <p>{{ 'webring.intro'|trans }}</p>
+            <p>{{ 'webring.how'|trans }}</p>
+
+            <label for="webringSnippet" class="label">
+                <i class="ti ti-code me-1" aria-hidden="true"></i> {{ 'webring.snippet'|trans }}
+            </label>
+            <div class="flex gap-2">
+                <textarea id="webringSnippet" class="input flex-1 font-mono text-xs" rows="2" readonly>{{ snippet }}</textarea>
+                <button type="button" class="btn-primary shrink-0" title="{{ 'webring.copy'|trans }}" onclick="navigator.clipboard.writeText(document.getElementById('webringSnippet').value).then(() => { this.innerHTML = '<i class=\'ti ti-check\'></i>'; setTimeout(() => this.innerHTML = '<i class=\'ti ti-clipboard\'></i>', 2000); })">
+                    <i class="ti ti-clipboard" aria-hidden="true"></i>
+                </button>
+            </div>
+            <p class="mt-2 mb-0 text-sm text-ink-soft dark:text-night-soft">{{ 'webring.requirements'|trans({'%days%': webring_ttl_days}) }}</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="flex items-center justify-between border-b border-line p-4 dark:border-night-line">
+            <h2 class="m-0 text-lg">{{ 'webring.members'|trans }} ({{ members|length }})</h2>
+            {% if members %}
+                <a href="{{ path('webring_random') }}" class="btn-sm btn-outline">
+                    <i class="ti ti-arrows-shuffle" aria-hidden="true"></i> {{ 'webring.random'|trans }}
+                </a>
+            {% endif %}
+        </div>
+
+        {% if not members %}
+            <div class="p-6 text-center">
+                <p class="mb-0 text-ink-soft dark:text-night-soft">{{ 'webring.no_members'|trans }}</p>
+            </div>
+        {% else %}
+            <div>
+                {% for member in members %}
+                    <a href="{{ member.site_url }}" target="_blank" rel="noopener" class="flex items-center justify-between border-b border-line px-4 py-4 text-ink no-underline transition-colors last:border-b-0 hover:bg-paper-3 dark:border-night-line dark:text-night-ink dark:hover:bg-night-2">
+                        <span>{{ member.title }}</span>
+                        <span class="text-sm text-ink-soft dark:text-night-soft">{{ member.site_url|replace({'https://': '', 'http://': ''})|trim('/', 'right') }}</span>
+                    </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

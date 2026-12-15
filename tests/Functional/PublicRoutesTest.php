@@ -45,7 +45,7 @@ final class PublicRoutesTest extends WebTestCase
 
     public static function pages(): iterable
     {
-        foreach (['/feeds', '/feeds/page/1', '/categories', '/tags', '/feed-builder', '/suggest-feed', '/shuffle', '/feed', '/up'] as $url) {
+        foreach (['/feeds', '/feeds/page/1', '/categories', '/tags', '/feed-builder', '/suggest-feed', '/shuffle', '/webring', '/feed', '/up'] as $url) {
             yield $url => [$url];
         }
     }
