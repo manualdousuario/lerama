@@ -51,7 +51,7 @@
         btn.addEventListener('click', function () {
             var cfg = window.LERAMA || {};
             var appUrl = cfg.appUrl || '';
-            var html = '<a href="' + appUrl + '"><img src="' + appUrl + '/88x31.gif" alt="Lerama" width="81" height="33"></a>';
+            var html = '<a href="' + appUrl + '"><img src="' + appUrl + '/88x31.gif" alt="Lerama" width="88" height="31"></a>';
             var original = btn.innerHTML;
 
             navigator.clipboard.writeText(html)
