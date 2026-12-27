@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@tabler/icons-webfont/dist/tabler-icons.min.css";
+@import "./icons.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
