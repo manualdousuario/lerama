@@ -127,6 +127,30 @@ final class PublicRoutesTest extends WebTestCase
         self::assertStringContainsString("frame-src 'self' https: http:;", (string) $this->client->getResponse()->headers->get('Content-Security-Policy'));
     }
 
+    public function testRybbitScriptIsOffByDefault(): void
+    {
+        $this->client->request('GET', '/');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('script[src*="siteId"]');
+    }
+
+    public function testRybbitScriptUsesTheConfiguredUrl(): void
+    {
+        $url = 'https://rybbit.example.com/api/script.js?siteId=abc123';
+        $_ENV['RYBBIT_SCRIPT_URL'] = $url;
+
+        try {
+            $script = $this->client->request('GET', '/')->filter('head script[src*="siteId"]');
+        } finally {
+            unset($_ENV['RYBBIT_SCRIPT_URL']);
+        }
+
+        self::assertCount(1, $script);
+        self::assertSame($url, $script->attr('src'));
+        self::assertNotNull($script->attr('defer'));
+    }
+
     /**
      * Um módulo data: é bloqueado pelo script-src e derruba todos os outros.
      */

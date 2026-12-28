@@ -30,10 +30,9 @@
     <link rel="stylesheet" href="{{ versioned('/assets/css/app.min.css') }}">
     {# Só as páginas com Live Components carregam o Stimulus. #}
     {% block importmap %}{% endblock %}
-    <script
-        src="https://rybbit.butialabs.com/api/script.js?siteId=d6a7f4c027fd"
-        defer
-    ></script>
+    {% if rybbit_script_url %}
+        <script src="{{ rybbit_script_url }}" defer></script>
+    {% endif %}
 </head>
 
 <body class="flex min-h-screen flex-col bg-paper text-ink dark:bg-night dark:text-night-ink">
