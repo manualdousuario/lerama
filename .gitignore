@@ -27,7 +27,7 @@ Thumbs.db
 ###< symfony/framework-bundle ###
 
 ###> symfony/asset-mapper ###
-/assets/vendor/
+/assets/lib/
 ###< symfony/asset-mapper ###
 
 ###> friendsofphp/php-cs-fixer ###

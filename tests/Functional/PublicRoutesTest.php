@@ -160,6 +160,7 @@ final class PublicRoutesTest extends WebTestCase
             $importMap = $this->client->request('GET', $url)->filter('script[type="importmap"]')->text();
             self::assertStringContainsString('"app"', $importMap);
             self::assertStringNotContainsString('data:', $importMap);
+            self::assertStringNotContainsString('/vendor/', str_replace('\\/', '/', $importMap));
         }
     }
 

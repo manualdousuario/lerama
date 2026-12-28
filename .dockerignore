@@ -18,7 +18,7 @@ compose.yml
 Dockerfile
 .env
 .env.*
-assets/vendor/
+assets/lib/
 public/build/
 public/bundles/
 public/storage

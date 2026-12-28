@@ -7,5 +7,6 @@ asset_mapper:
         - '*/assets/build/*'
     # public/assets/ já guarda arquivos versionados e o CSS do Tailwind.
     public_prefix: /build/
+    vendor_dir: '%kernel.project_dir%/assets/lib'
     metadata_dir: '%kernel.project_dir%/var/assets'
     minimum_release_age: 604800
