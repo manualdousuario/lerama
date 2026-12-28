@@ -29,6 +29,8 @@ parameters:
     env(ADMIN_PASSWORD): ''
     env(ADMIN_EMAIL): ''
     env(PROXY_URL): ''
+    # Endereço completo do script, com o siteId. Vazio desativa o rastreamento.
+    env(RYBBIT_SCRIPT_URL): ''
     env(FEED_MAX_PER_RUN): '15'
     env(FEED_ITEM_ERROR_THRESHOLD): '5'
     env(SUBSCRIBER_SHOW_POST): 'false'

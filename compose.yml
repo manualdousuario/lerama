@@ -16,6 +16,8 @@ services:
       ADMIN_EMAIL:
       # http://user:pass@host:port, comma-separated
       PROXY_URL:
+      # https://rybbit.example.com/api/script.js?siteId=...
+      RYBBIT_SCRIPT_URL:
       SMTP_HOST: smtp.resend.com
       SMTP_PORT: 587
       SMTP_USERNAME: resend

@@ -3,6 +3,7 @@ twig:
     globals:
         app_name: '%env(APP_NAME)%'
         app_url: '%env(APP_URL)%'
+        rybbit_script_url: '%env(RYBBIT_SCRIPT_URL)%'
 
 when@test:
     twig:
