@@ -1,6 +1,11 @@
 (function () {
     'use strict';
 
+    /* Rybbit custom event; does nothing when tracking is off or blocked */
+    function track(name, props) {
+        try { window.rybbit.event(name, props); } catch (e) {}
+    }
+
     /* Light/dark theme */
     function initTheme() {
         var toggle = document.getElementById('darkModeToggle');
@@ -102,10 +107,12 @@
             simplifiedCheckbox.addEventListener('change', function () {
                 try { localStorage.setItem('simplifiedView', this.checked); } catch (e) {}
                 updateView();
+                track('simplified_toggle', { state: this.checked ? 'on' : 'off' });
             });
             viewModeSelect.addEventListener('change', function () {
                 try { localStorage.setItem('viewMode', this.value); } catch (e) {}
                 updateView();
+                track('view_mode_change', { mode: this.value });
             });
         }
 
@@ -123,7 +130,10 @@
         categorySelect.addEventListener('change', function () { filterForm.submit(); });
         tagSelect.addEventListener('change', function () { filterForm.submit(); });
         if (latestPerFeed) {
-            latestPerFeed.addEventListener('change', function () { filterForm.submit(); });
+            latestPerFeed.addEventListener('change', function () {
+                track('latest_per_feed_toggle', { state: this.checked ? 'on' : 'off' });
+                filterForm.submit();
+            });
         }
 
         try {
